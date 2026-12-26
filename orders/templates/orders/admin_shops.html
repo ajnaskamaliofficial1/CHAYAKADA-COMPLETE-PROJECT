@@ -1,0 +1,115 @@
+{% extends "orders/base_admin.html" %}
+{% block title %}Shops{% endblock %}
+{% block content %}
+<h1>Shops · കടകൾ</h1>
+<p class="sub">Add a new shop in one step. The owner logs in with the username and password you set here.</p>
+
+<div class="card">
+  <h3 style="color:var(--brown);font-size:18px">Add new shop · പുതിയ കട</h3>
+  <div class="row">
+    <div><label>Shop name · കടയുടെ പേര്</label><input id="n_name" maxlength="150"></div>
+    <div><label>Phone (optional)</label><input id="n_phone" maxlength="20"></div>
+  </div>
+  <div class="row">
+    <div><label>Owner username</label><input id="n_user" autocomplete="off" maxlength="30"></div>
+    <div><label>Owner password (8+ chars)</label><input id="n_pass" type="text" autocomplete="off"></div>
+    <div><label>Number of tables</label><input id="n_tables" type="number" min="0" max="100" value="5"></div>
+  </div>
+  <label><input type="checkbox" id="n_menu" checked style="width:auto"> Add starter menu (chaya &amp; snacks, stock 0) · തുടക്ക മെനു ചേർക്കുക</label>
+  <div id="msg" class="msg"></div>
+  <button class="btn" id="create" style="margin-top:10px">Create shop</button>
+</div>
+
+<div id="created" class="card ok" style="display:none;margin-top:14px"></div>
+
+<section class="block"><h2>All shops</h2><div id="list"></div></section>
+
+<div id="editBox" class="card" style="display:none;margin-top:16px">
+  <h3 style="color:var(--brown);font-size:18px" id="editTitle">Edit shop</h3>
+  <div class="row">
+    <div><label>Name</label><input id="e_name" maxlength="150"></div>
+    <div><label>Phone</label><input id="e_phone" maxlength="20"></div>
+  </div>
+  <label>Address</label><textarea id="e_addr" rows="2" maxlength="400"></textarea>
+  <div style="margin-top:10px"><button class="btn" id="e_save">Save</button> <button class="btn alt" id="e_cancel">Cancel</button></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const msg = $('#msg'); let editId = null, SHOPS = [];
+
+function accountRows(s){
+  return s.owners.map(o => `<tr><td>${esc(o.username)}</td><td>${esc(o.role)}</td>
+    <td>${o.active ? '<span class="pill ok">Active</span>' : '<span class="pill out">Disabled</span>'}</td>
+    <td class="num"><button class="btn alt sm" data-reset="${o.user_id}" data-name="${esc(o.username)}">Reset password</button>
+    <button class="btn ${o.active?'danger':'alt'} sm" data-acc="${o.user_id}" data-on="${o.active?0:1}">${o.active?'Disable':'Enable'}</button></td></tr>`).join('');
+}
+
+function render(){
+  $('#list').innerHTML = SHOPS.map(s => `
+  <div class="card" style="margin-bottom:14px;${s.active?'':'opacity:.7'}">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+      <div><b style="font-size:20px;color:var(--brown)">${esc(s.name)}</b>
+        ${s.active ? '<span class="pill ok">Active</span>' : '<span class="pill out">Inactive</span>'}
+        <div class="note">${s.tables} ${s.tables===1?'table':'tables'} · ${s.menu_items} menu items · created ${s.created}${s.phone ? ' · ' + esc(s.phone) : ''}</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn alt sm" data-edit="${s.id}">Edit</button>
+        <button class="btn ${s.active?'danger':'sm'} sm" data-active="${s.id}" data-on="${s.active?0:1}">${s.active?'Deactivate shop':'Activate shop'}</button>
+      </div></div>
+    <div class="note" style="word-break:break-all">Customer link (table 1): <a href="${esc(s.customer_link)}" target="_blank">${esc(s.customer_link)}</a><br>
+      Owner login: ${esc(s.login_link)}</div>
+    <div class="scroll"><table style="margin-top:8px"><tr><th>Account</th><th>Role</th><th>Status</th><th></th></tr>${accountRows(s)}</table></div>
+    <div class="row" style="margin-top:8px">
+      <div><input data-nu="${s.id}" placeholder="new username" autocomplete="off"></div>
+      <div><input data-np="${s.id}" placeholder="password" autocomplete="off"></div>
+      <div><select data-nr="${s.id}"><option value="owner">Owner</option><option value="staff">Staff</option></select></div>
+      <button class="btn alt sm" data-addacc="${s.id}">Add account</button></div>
+  </div>`).join('') || '<div class="card">No shops yet.</div>';
+}
+async function load(){ try{ SHOPS = (await api('/main-admin/api/shops/')).shops; render(); }catch(e){ show(msg, e.message, false); } }
+
+$('#create').onclick = async () => {
+  hide(msg); $('#created').style.display = 'none'; $('#create').disabled = true;
+  try{
+    const s = await api('/main-admin/api/shops/', {method:'POST', body:{
+      name:$('#n_name').value, phone:$('#n_phone').value, owner_username:$('#n_user').value,
+      owner_password:$('#n_pass').value, tables:$('#n_tables').value, starter_menu:$('#n_menu').checked}});
+    $('#created').style.display = 'block';
+    $('#created').innerHTML = `<strong>Shop created ✓</strong><br>Give the owner:<br>Login page: ${esc(s.login_link)}<br>Username: <strong>${esc($('#n_user').value)}</strong><br>Password: <strong>${esc($('#n_pass').value)}</strong><br>
+      Customer link (table 1): ${esc(s.customer_link)}<p class="note">The owner adds menu stock, then prints the table QR codes from Tables &amp; QR.</p>`;
+    ['n_name','n_phone','n_user','n_pass'].forEach(i => $('#'+i).value='');
+    await load();
+  }catch(e){ show(msg, e.message, false); }
+  $('#create').disabled = false;
+};
+
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  try{
+    if (b.dataset.edit){ const s = SHOPS.find(x => x.id == b.dataset.edit); editId = s.id;
+      $('#e_name').value = s.name; $('#e_phone').value = s.phone; $('#e_addr').value = s.address;
+      $('#editBox').style.display = 'block'; $('#editBox').scrollIntoView({behavior:'smooth'}); }
+    else if (b.dataset.active){
+      if (b.dataset.on === '0' && !confirm('Deactivate this shop? Customers cannot order and the owner cannot log in.')) return;
+      await api(`/main-admin/api/shops/${b.dataset.active}/`, {method:'PATCH', body:{active: b.dataset.on === '1'}}); await load(); }
+    else if (b.dataset.reset){
+      if (!confirm(`Reset password for ${b.dataset.name}?`)) return;
+      const r = await api(`/main-admin/api/users/${b.dataset.reset}/reset-password/`, {method:'POST'});
+      prompt(`New temporary password for ${r.username}. Copy it now, it is shown only once:`, r.temporary_password); }
+    else if (b.dataset.acc){
+      await api(`/main-admin/api/users/${b.dataset.acc}/`, {method:'PATCH', body:{active: b.dataset.on === '1'}}); await load(); }
+    else if (b.dataset.addacc){
+      const id = b.dataset.addacc;
+      await api(`/main-admin/api/shops/${id}/accounts/`, {method:'POST', body:{
+        username:$(`[data-nu="${id}"]`).value, password:$(`[data-np="${id}"]`).value, role:$(`[data-nr="${id}"]`).value}});
+      await load(); }
+  }catch(e){ alert(e.message); }
+});
+$('#e_cancel').onclick = () => { $('#editBox').style.display = 'none'; };
+$('#e_save').onclick = async () => {
+  try{ await api(`/main-admin/api/shops/${editId}/`, {method:'PATCH', body:{name:$('#e_name').value, phone:$('#e_phone').value, address:$('#e_addr').value}});
+       $('#editBox').style.display = 'none'; await load(); }catch(e){ alert(e.message); }
+};
+load();
+</script>
+{% endblock %}

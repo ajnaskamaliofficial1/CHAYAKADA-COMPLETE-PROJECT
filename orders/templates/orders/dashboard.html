@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chayakada | Live Orders & Billing</title>
+
+<link rel="stylesheet" href="/static/orders/fonts.css">
+
+<style>
+:root {
+    --brown:#7a3b0c;
+    --orange:#d98a2b;
+    --white:#fff;
+    --cream:#fffaf4;
+    --border:#ead9c6;
+    --green:#198754;
+    --blue:#2563eb;
+    --red:#c0392b;
+    --text:#3b2415;
+}
+
+*{box-sizing:border-box;margin:0}
+
+body{
+    font-family:'Plus Jakarta Sans','Noto Sans Malayalam','Nirmala UI','Kartika',sans-serif;
+    background:#fff;
+    color:var(--text);
+    padding-bottom:40px;
+}
+
+header{
+    background:var(--brown);
+    color:#fff;
+    padding:16px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+
+.brand{
+    font-family:Anton,'Noto Sans Malayalam','Nirmala UI','Kartika',sans-serif;
+    font-size:25px;
+    letter-spacing:0;
+}
+
+.header-right{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    font-size:12px;
+}
+
+.live{display:flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;background:#4ade80;border-radius:50%;animation:pulse 1.5s infinite}
+.dot.off{background:#f87171;animation:none}
+
+@keyframes pulse{50%{opacity:.3}}
+
+.sound{
+    cursor:pointer;
+    border:1px solid rgba(255,255,255,.4);
+    border-radius:30px;
+    padding:7px 12px;
+}
+
+.hero{padding:28px 20px 10px}
+.eyebrow{color:var(--orange);font-weight:800;font-size:12px;letter-spacing:0}
+
+.hero h1{
+    font-family:Anton,'Noto Sans Malayalam','Nirmala UI','Kartika',sans-serif;
+    color:var(--brown);
+    font-size:clamp(30px,5vw,43px);
+    font-weight:400;
+    margin:8px 0;
+}
+
+.hero p{color:#806b5a;font-size:14px}
+
+.sum{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(130px,1fr));
+    gap:12px;
+    padding:18px 20px;
+}
+
+.chip{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:16px;
+}
+
+.chip small{display:block;color:#806b5a;font-size:12px;margin-bottom:7px}
+.chip b{color:var(--brown);font-size:22px}
+.chip.g b{color:var(--green)}
+.chip.b b{color:var(--blue)}
+
+.section-title{
+    padding:18px 20px;
+    color:var(--brown);
+    font-size:19px;
+    font-weight:800;
+}
+
+/* Larger order cards */
+#list{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));
+    gap:22px;
+    padding:10px 20px;
+}
+
+.bill{
+    background:#fff;
+    border:1px solid var(--border);
+    border-top:6px solid var(--orange);
+    border-radius:20px;
+    padding:23px;
+    box-shadow:0 6px 22px rgba(90,40,0,.08);
+    min-width:0;
+}
+
+.top{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-bottom:18px;
+}
+
+.tn{
+    width:76px;
+    height:76px;
+    flex-shrink:0;
+    background:var(--brown);
+    color:#fff;
+    border-radius:17px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+}
+
+.tn small{font-size:11px;letter-spacing:0}
+.tn b{font-size:32px}
+
+.who{color:var(--brown);font-size:21px;font-weight:800}
+.ago{color:#887767;font-size:13px;margin-top:6px}
+
+.ord{
+    border-top:1px dashed var(--border);
+    padding:18px 0;
+}
+
+.oh{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin-bottom:12px;
+    font-size:15px;
+}
+
+.order-time{
+    color:#806b5a;
+    font-size:14px;
+    margin-bottom:12px;
+    line-height:1.8;
+}
+
+.badge{
+    padding:7px 12px;
+    border-radius:30px;
+    font-size:11px;
+    font-weight:800;
+}
+
+.new{background:#fff0d9;color:#a65a00}
+.preparing{background:#e4edff;color:#1d4ed8}
+.served{background:#ddf5e5;color:#13723a}
+
+.it{
+    font-size:17px;
+    padding:7px 0;
+    line-height:1.6;
+}
+
+.it b{color:var(--brown)}
+
+.go{
+    width:100%;
+    margin-top:13px;
+    padding:15px;
+    border-radius:30px;
+    border:none;
+    background:var(--brown);
+    color:#fff;
+    font-family:inherit;
+    font-size:15px;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.go:hover{background:var(--orange)}
+.go.s{background:var(--orange)}
+.go.done{background:#e3f3e8;color:var(--green);cursor:default}
+
+.pay{
+    border-top:2px solid var(--border);
+    padding-top:18px;
+    margin-top:8px;
+}
+
+.tot{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:15px;
+}
+
+.tot b{color:var(--brown);font-size:28px}
+
+.want{
+    background:var(--cream);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:13px;
+    margin-top:14px;
+    font-size:13px;
+    font-weight:700;
+    line-height:1.7;
+}
+
+.row2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:14px;
+}
+
+.p{
+    padding:14px 8px;
+    border-radius:30px;
+    border:none;
+    background:var(--green);
+    color:#fff;
+    font-family:inherit;
+    font-size:13px;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.p.u{background:#a7a7a7;cursor:not-allowed}
+
+.payment-note{
+    color:#806b5a;
+    font-size:12px;
+    margin-top:10px;
+    line-height:1.7;
+}
+
+.x{
+    display:block;
+    margin:16px auto 0;
+    background:none;
+    border:none;
+    color:var(--red);
+    font-family:inherit;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.empty{
+    grid-column:1/-1;
+    text-align:center;
+    padding:65px 20px;
+    border:1px dashed var(--border);
+    border-radius:18px;
+    color:#806b5a;
+}
+
+.empty span{display:block;font-size:48px;margin-bottom:12px}
+
+footer{
+    text-align:center;
+    padding:25px 15px;
+    font-size:13px;
+    color:#806b5a;
+}
+
+footer a{
+    color:var(--brown);
+    font-weight:800;
+    text-decoration:none;
+    margin:0 8px;
+}
+
+@media(max-width:700px){
+    .sum{grid-template-columns:repeat(2,1fr);padding:14px}
+    #list{grid-template-columns:1fr;padding:8px 14px}
+    .hero{padding:22px 15px 8px}
+    .section-title{padding-left:15px}
+    .bill{padding:17px}
+    .row2{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">CHAYAKADA</div>
+    <div class="header-right">
+        <div class="live">
+            <span class="dot" id="dot"></span>
+            <span id="stat">LIVE · തത്സമയം</span>
+        </div>
+        <div class="sound" id="sound">{% if shop.notification_sound %}🔔 SOUND ON{% else %}🔕 SOUND OFF{% endif %}</div>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="eyebrow">SHOP MANAGEMENT · കട നിയന്ത്രണം</div>
+    <h1>Live Orders & Billing</h1>
+    <p>ഓർഡറുകൾ നിയന്ത്രിക്കുക · ഭക്ഷണം തയ്യാറാക്കുക · പണം സ്വീകരിക്കുക</p>
+</section>
+
+<div class="sum" id="sum"></div>
+
+<h2 class="section-title">OPEN ORDERS · നിലവിലുള്ള ഓർഡറുകൾ</h2>
+
+<div id="list">
+    <div class="empty">
+        <span>☕</span>
+        Loading orders... · ഓർഡറുകൾ വരുന്നു...
+    </div>
+</div>
+
+<footer>
+    <a href="/owner/">← Owner Dashboard · ഉടമയുടെ പേജ്</a>
+    ·
+    <a href="/staff/qr/" target="_blank">Table QR Codes · മേശ QR കോഡുകൾ</a>
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+
+let seen = null;
+let sound = {{ shop.notification_sound|yesno:'true,false' }};
+
+const csrf = () =>
+    (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || '';
+
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#39;'
+    })[char]);
+}
+
+function money(value) {
+    return '₹' + Number(value || 0).toFixed(2).replace(/\.00$/, '');
+}
+
+/* Accurate elapsed time using the actual timestamp */
+function ago(t) {
+    if (!t) return 'സമയം ലഭ്യമല്ല';
+
+    const timestamp = new Date(t).getTime();
+
+    if (!Number.isFinite(timestamp)) return 'സമയം ലഭ്യമല്ല';
+
+    const diff = Math.max(0, Date.now() - timestamp);
+
+    const totalMinutes = Math.floor(diff / 60000);
+
+    if (totalMinutes < 1) return 'ഇപ്പോൾ · Just now';
+
+    const days = Math.floor(totalMinutes / 1440);
+    const hours = Math.floor((totalMinutes % 1440) / 60);
+    const minutes = totalMinutes % 60;
+
+    if (days > 0) {
+        return `${days} day ${hours} hr ago · ${days} ദിവസം മുമ്പ്`;
+    }
+
+    if (hours > 0) {
+        return `${hours} hr ${minutes} min ago · ${hours} മണിക്കൂർ മുമ്പ്`;
+    }
+
+    return `${minutes} min ago · ${minutes} മിനിറ്റ് മുമ്പ്`;
+}
+
+/* Always display Indian Standard Time */
+function orderTime(t) {
+    if (!t) return 'സമയം ലഭ്യമല്ല';
+
+    const date = new Date(t);
+
+    if (Number.isNaN(date.getTime())) return 'സമയം ലഭ്യമല്ല';
+
+    return new Intl.DateTimeFormat('en-IN', {
+        timeZone:'Asia/Kolkata',
+        hour:'2-digit',
+        minute:'2-digit',
+        hour12:true
+    }).format(date);
+}
+
+$('#sound').onclick = () => {
+    sound = !sound;
+    $('#sound').textContent = sound ? '🔔 SOUND ON' : '🔕 SOUND OFF';
+};
+
+function beep() {
+    if (!sound) return;
+
+    try {
+        const audio = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+
+        oscillator.connect(gain);
+        gain.connect(audio.destination);
+
+        oscillator.frequency.value = 880;
+        gain.gain.value = .2;
+
+        oscillator.start();
+
+        setTimeout(() => {
+            oscillator.stop();
+            audio.close();
+        },350);
+
+    } catch(error) {
+        console.log('Sound unavailable');
+    }
+}
+
+async function act(data,confirmation) {
+    if (confirmation && !confirm(confirmation)) return;
+
+    try {
+        const response = await fetch('/staff/api/action/', {
+            method:'POST',
+            headers:{
+                'Content-Type':'application/json',
+                'X-CSRFToken':csrf()
+            },
+            body:JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || result.error) {
+            alert(result.error || result.message || 'പ്രവർത്തനം പരാജയപ്പെട്ടു');
+            return;
+        }
+
+        await load();
+
+    } catch(error) {
+        alert('Server connection failed · സെർവർ ബന്ധം ലഭ്യമല്ല');
+    }
+}
+
+const next = {
+    new:['preparing','Start Preparing · തയ്യാറാക്കാൻ തുടങ്ങുക',''],
+    preparing:['served','Mark as Served · നൽകി കഴിഞ്ഞു','s']
+};
+
+function card(b) {
+
+    const table = b.table
+        ? `<div class="tn">
+                <small>TABLE · മേശ</small>
+                <b>${escapeHTML(b.table)}</b>
+           </div>`
+        : `<div class="tn">
+                <small>SHOP</small>
+                <b>☕</b>
+           </div>`;
+
+    const orders = (b.orders || []).map(o => {
+
+        const action = next[o.status];
+
+        const statusLabel = {
+            new:'NEW · പുതിയത്',
+            preparing:'PREPARING · തയ്യാറാക്കുന്നു',
+            served:'SERVED · നൽകി'
+        }[o.status] || escapeHTML(o.status);
+
+        const items = (o.items || []).map(i =>
+            `<div class="it"><b>${escapeHTML(i.qty)} ×</b> ${escapeHTML(i.name)}</div>`
+        ).join('');
+
+        const button = action
+            ? `<button class="go ${action[2]}" data-order="${o.id}" data-status="${action[0]}">${action[1]}</button>`
+            : `<button class="go done" disabled>✓ Served · നൽകി കഴിഞ്ഞു</button>`;
+
+        const cancel = o.status !== 'served'
+            ? `<button class="x" data-cancel="${o.id}">Cancel order · ഓർഡർ റദ്ദാക്കുക</button>`
+            : '';
+
+        return `
+        <div class="ord">
+            <div class="oh">
+                <b>${escapeHTML(o.code)}${b.table ? ' · TABLE ' + escapeHTML(b.table) + ' · മേശ ' + escapeHTML(b.table) : ' · DELIVERY'}</b>
+                <span class="badge ${escapeHTML(o.status)}">${statusLabel}</span>
+            </div>
+            <div class="order-time">
+                🕒 ${orderTime(o.at)}<br>
+                ⏳ <span class="wait" data-at="${escapeHTML(o.at)}">${ago(o.at)}</span>
+            </div>
+            ${items}
+            ${button}
+            ${cancel}
+        </div>`;
+    }).join('');
+
+    const who = b.table
+        ? `Table ${escapeHTML(b.table)}${b.name ? ' · ' + escapeHTML(b.name) : ''}`
+        : `Delivery · ${escapeHTML(b.name)}<br><small>${escapeHTML(b.phone)}<br>${escapeHTML(b.address)}</small>`;
+
+    const wants = b.pay === 'cash'
+        ? 'Customer chose: CASH · പണമായി'
+        : b.pay === 'upi'
+            ? 'Customer chose: UPI · UPI വഴി (ഗേറ്റ്‌വേ സ്ഥിരീകരണം ആവശ്യമാണ്)'
+            : '';
+
+    return `
+    <div class="bill">
+        <div class="top">
+            ${table}
+            <div>
+                <div class="who">${who}</div>
+                <div class="ago"><span class="wait" data-at="${escapeHTML(b.since)}">${ago(b.since)}</span></div>
+            </div>
+        </div>
+        ${orders}
+        <div class="pay">
+            <div class="tot"><span>Bill total · ആകെ</span><b>${money(b.total)}</b></div>
+            ${wants ? `<div class="want">${wants}</div>` : ''}
+            ${(b.paid_online || []).map(x => `<div class="want" style="background:#ddf5e5;color:#13723a">💳 Customer paid ${money(x.amount)} online (verified by Razorpay) · ഓൺലൈനായി അടച്ചു ✓</div>`).join('')}
+            ${(b.claims || []).map(x => `<div class="want" style="background:#fff0d9;color:#8a4a00">⚠ Customer says they paid ${money(x.amount)} by UPI, reference ends <b>${escapeHTML(x.reference)}</b>. CHECK YOUR UPI APP before confirming. · നിങ്ങളുടെ UPI ആപ്പ് നോക്കുക</div>`).join('')}
+            <div class="row2">
+                <button class="p" data-pay="cash" data-bill="${b.id}" data-total="${b.total}">
+                    💵 Paid - Cash · പണം കിട്ടി
+                </button>
+                <button class="p u" data-pay="upi_owner" data-bill="${b.id}" data-total="${b.total}">
+                    📲 UPI received · UPI കിട്ടി
+                </button>
+                ${(b.paid_online || []).some(x => x.amount >= b.total) ? `<button class="p u" data-pay="upi" data-bill="${b.id}">✓ Close bill (paid online)</button>` : ''}
+            </div>
+            <div class="payment-note">
+                Press "UPI received" only after you SEE the money in YOUR UPI app.
+                നിങ്ങളുടെ UPI ആപ്പിൽ പണം വന്നത് കണ്ടതിന് ശേഷം മാത്രം അമർത്തുക.
+            </div>
+        </div>
+    </div>`;
+}
+
+function render(data) {
+
+    const today = data.today || {};
+    const open = (data.bills || []).length;
+
+    $('#sum').innerHTML = `
+        <div class="chip"><small>OPEN BILLS · തുറന്ന ബില്ലുകൾ</small><b>${open}</b></div>
+        <div class="chip g"><small>TODAY CASH · ഇന്നത്തെ പണം</small><b>${money(today.cash)}</b></div>
+        <div class="chip b"><small>TODAY UPI (verified)</small><b>${money(today.upi)}</b></div>
+        <div class="chip"><small>PAID BILLS TODAY</small><b>${today.count || 0}</b></div>`;
+
+    const list = $('#list');
+
+    if (!open) {
+        list.innerHTML = `<div class="empty"><span>☕</span>No open orders · ഓർഡറുകൾ ഒന്നും ഇല്ല</div>`;
+        return;
+    }
+
+    list.innerHTML = data.bills.map(card).join('');
+}
+
+function countOrders(data) {
+    return (data.bills || []).reduce((n, b) => n + (b.orders || []).length, 0);
+}
+
+async function load() {
+    try {
+        const response = await fetch('/staff/api/bills/', {credentials:'same-origin'});
+
+        if (response.status === 401 || response.status === 403 || response.redirected) {
+            location.href = '/login/';
+            return;
+        }
+
+        const data = await response.json();
+
+        const count = countOrders(data);
+
+        if (seen !== null && count > seen) beep();
+
+        seen = count;
+
+        render(data);
+
+        $('#stat').textContent = 'LIVE · തത്സമയം';
+        $('#dot').className = 'dot';
+
+    } catch (error) {
+        $('#stat').textContent = 'OFFLINE · ബന്ധമില്ല';
+        $('#dot').className = 'dot off';
+    }
+}
+
+/* Button actions (event delegation, so no inline JS with data) */
+document.addEventListener('click', event => {
+
+    const btn = event.target.closest('button');
+    if (!btn) return;
+
+    if (btn.dataset.order) {
+        act({action:'order', id:Number(btn.dataset.order), status:btn.dataset.status});
+        return;
+    }
+
+    if (btn.dataset.cancel) {
+        act({action:'order', id:Number(btn.dataset.cancel), status:'cancelled'},
+            'Cancel this order? Stock will be returned. · ഓർഡർ റദ്ദാക്കണോ? സ്റ്റോക്ക് തിരിച്ചു ചേർക്കും.');
+        return;
+    }
+
+    if (btn.dataset.pay) {
+        if (btn.dataset.pay === 'cash') {
+            act({action:'pay', id:Number(btn.dataset.bill), method:'cash'},
+                `Received ${money(btn.dataset.total)} in cash? · ${money(btn.dataset.total)} പണമായി കിട്ടിയോ?`);
+        } else if (btn.dataset.pay === 'upi_owner') {
+            act({action:'pay', id:Number(btn.dataset.bill), method:'upi_owner'},
+                `Do you SEE ${money(btn.dataset.total)} in YOUR UPI app for this table? · ${money(btn.dataset.total)} നിങ്ങളുടെ UPI ആപ്പിൽ കണ്ടോ?`);
+        } else {
+            act({action:'pay', id:Number(btn.dataset.bill), method:'upi'});
+        }
+    }
+});
+
+/* waiting time refreshes every minute from the REAL timestamps */
+setInterval(() => {
+    document.querySelectorAll('.wait').forEach(el => {
+        el.textContent = ago(el.dataset.at);
+    });
+}, 60000);
+
+load();
+setInterval(load, 4000);
+</script>
+</body>
+</html>

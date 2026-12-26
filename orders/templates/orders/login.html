@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Chayakada | Login</title>
+
+<link rel="stylesheet" href="/static/orders/fonts.css">
+
+<style>
+:root {
+    --t: #7a3b0c;
+    --a: #d98a2b;
+    --cream: #f6e9d8;
+    --line: #ead9c6;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+
+body {
+    min-height: 100vh;
+    background: #fff;
+    font-family: 'Plus Jakarta Sans','Noto Sans Malayalam','Nirmala UI','Kartika',sans-serif;
+    color: var(--t);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.background {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.circle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--cream);
+    opacity: .7;
+    animation: float 8s ease-in-out infinite;
+}
+
+.circle.one {
+    width: 300px;
+    height: 300px;
+    top: -100px;
+    right: -70px;
+}
+
+.circle.two {
+    width: 200px;
+    height: 200px;
+    bottom: -70px;
+    left: -50px;
+    animation-delay: 2s;
+}
+
+@keyframes float {
+    50% {
+        transform: translateY(-20px);
+    }
+}
+
+.login-box {
+    width: 100%;
+    max-width: 430px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 25px;
+    padding: 38px 30px;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 20px 70px rgba(90, 42, 8, .10);
+    animation: appear .7s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.logo {
+    font-family: Anton,'Noto Sans Malayalam','Nirmala UI','Kartika',sans-serif;
+    font-size: 42px;
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+.logo span {
+    color: var(--a);
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 13px;
+    margin-top: 8px;
+    opacity: .7;
+}
+
+.divider {
+    height: 1px;
+    background: var(--line);
+    margin: 28px 0;
+}
+
+h2 {
+    font-family: Anton,'Noto Sans Malayalam','Nirmala UI','Kartika',sans-serif;
+    font-size: 30px;
+    font-weight: 400;
+    margin-bottom: 8px;
+}
+
+.description {
+    font-size: 13px;
+    opacity: .7;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.input-box {
+    margin-bottom: 19px;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    outline: none;
+    font: inherit;
+    color: var(--t);
+    background: #fff;
+    transition: .2s;
+}
+
+input:focus {
+    border-color: var(--a);
+    box-shadow: 0 0 0 3px rgba(217, 138, 43, .12);
+}
+
+button {
+    width: 100%;
+    border: 0;
+    background: var(--t);
+    color: white;
+    padding: 16px;
+    border-radius: 99px;
+    font: 700 14px 'Plus Jakarta Sans', sans-serif;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: .2s;
+}
+
+button:hover {
+    background: #5a2a08;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(90, 42, 8, .2);
+}
+
+.error {
+    background: #fff0ed;
+    color: #b42318;
+    border: 1px solid #ffd1ca;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.footer {
+    text-align: center;
+    font-size: 11px;
+    opacity: .5;
+    margin-top: 28px;
+}
+
+@media(max-width:480px) {
+    .login-box {
+        padding: 30px 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background">
+    <div class="circle one"></div>
+    <div class="circle two"></div>
+</div>
+
+<div class="login-box">
+
+    <div class="logo">CHAYA<span>KADA</span></div>
+
+    <p class="subtitle">SMART SHOP MANAGEMENT SYSTEM</p>
+
+    <div class="divider"></div>
+
+    <h2>WELCOME BACK</h2>
+
+    <p class="description">
+        Login to access your management dashboard.
+    </p>
+
+    {% if error %}
+    <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="input-box">
+            <label>USERNAME</label>
+            <input
+                type="text"
+                name="username"
+                placeholder="Enter username"
+                required
+                autocomplete="username"
+            >
+        </div>
+
+        <div class="input-box">
+            <label>PASSWORD</label>
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter password"
+                required
+                autocomplete="current-password"
+            >
+        </div>
+
+        <button type="submit">
+            LOGIN TO DASHBOARD →
+        </button>
+
+    </form>
+
+    <div class="footer">
+        CHAYAKADA MANAGEMENT SYSTEM
+    </div>
+
+</div>
+
+</body>
+</html>

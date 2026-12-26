@@ -1,0 +1,257 @@
+{% extends "orders/base_panel.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>{{ shop.name }}</h1>
+<p class="sub">ഇന്നത്തെ കച്ചവടം · Today's business (live from your shop records)</p>
+
+{% if role == "owner" %}
+<section class="assist card" aria-label="Chaya assistant">
+  <div class="assist-char">{% include "orders/_chaya_character.html" %}
+    <div class="assist-name">Chaya Assistant<br><small>ചായ സഹായി</small></div></div>
+  <div class="assist-chat">
+    <div class="voice-bar" id="voiceBar">
+      <button type="button" class="btn alt sm" id="voiceToggle" aria-pressed="false">🔇 Voice off · ശബ്ദം ഓഫ്</button>
+      <select id="voicePick" class="hide" aria-label="Voice"></select>
+      <button type="button" class="btn alt sm hide" id="voiceStop">⏹ Stop</button>
+      <span id="voiceMsg" class="note"></span>
+    </div>
+    <div id="chatLog" class="chat-log" aria-live="polite"></div>
+    <div id="quick" class="quick"></div>
+    <div class="chat-row">
+      <input id="chatInput" maxlength="300" placeholder="Ask in Malayalam or English · മലയാളത്തിലോ ഇംഗ്ലീഷിലോ ചോദിക്കൂ" autocomplete="off">
+      <button class="btn" id="chatSend">Send · അയക്കൂ</button>
+    </div>
+    <p class="note">Figures come from your shop's records. 💡 Suggestions are estimates, not records. · കണക്കുകൾ നിങ്ങളുടെ കടയിലെ രേഖകളിൽ നിന്ന്; 💡 നിർദ്ദേശങ്ങൾ ഏകദേശ കണക്കാണ്.</p>
+  </div>
+</section>
+<style>
+.assist{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start;margin-bottom:20px;background:var(--cream)}
+.assist-char{text-align:center;padding-top:6px}
+.assist-name{font-family:'Anton','Noto Sans Malayalam','Nirmala UI',sans-serif;color:var(--brown);font-size:20px;margin-top:6px;line-height:1.2}
+.assist-name small{font-family:'Noto Sans Malayalam','Nirmala UI',sans-serif;font-size:13px;color:var(--muted)}
+.chat-log{height:300px;overflow-y:auto;background:#fff;border:1px solid var(--border);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.msg-u{align-self:flex-end;background:var(--brown);color:#fff;border-radius:16px 16px 4px 16px;padding:9px 14px;max-width:85%;white-space:pre-wrap}
+.msg-b{align-self:flex-start;max-width:92%;display:flex;flex-direction:column;gap:6px}
+.blk{border-radius:4px 16px 16px 16px;padding:9px 14px;white-space:pre-wrap;font-size:14px;border:1px solid var(--border);background:#fff}
+.blk small{display:block;font-size:10px;font-weight:800;letter-spacing:0;text-transform:none;margin-bottom:3px;color:var(--muted)}
+.blk.fact{border-left:4px solid var(--brown)}
+.blk.suggestion{background:#fff6e5;border-color:var(--orange);border-left:4px solid var(--orange)}
+.blk.note{background:#f7f3ee;color:var(--muted);font-size:13px}
+.voice-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.voice-bar select{width:auto;max-width:220px;padding:6px 10px;font-size:12px}.voice-bar .note{margin:0}
+.say{margin-top:4px;border:0;background:none;cursor:pointer;font-size:12px;color:var(--muted);padding:0}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.quick button{border:1px solid var(--border);background:#fff;color:var(--brown);border-radius:99px;padding:7px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.quick button:hover{background:var(--brown);color:#fff}
+.chat-row{display:flex;gap:8px}.chat-row input{flex:1}.chat-row .btn{flex:0 0 auto}
+@media(max-width:720px){.assist{grid-template-columns:1fr}.assist-char .cc{width:140px}.chat-log{height:260px}}
+</style>
+{% endif %}
+
+<div id="closedBanner" class="msg err" style="display:none">The shop is marked CLOSED. Customers cannot order. Change it in Settings.</div>
+
+<div class="grid" id="stats"><div class="card"><small>Loading…</small></div></div>
+
+<section class="block" id="lowBox" style="display:none">
+  <h2>⚠ Low stock · സ്റ്റോക്ക് കുറവ്</h2>
+  <div class="card warn"><div class="scroll"><table id="lowTable"></table></div></div>
+</section>
+
+<section class="block" id="reportsBox" style="display:none">
+  <h2>🚩 Customer chat reports · ചാറ്റ് പരാതികൾ</h2>
+  <div id="reportList"></div>
+</section>
+
+<section class="block">
+  <h2>Quick access · വേഗത്തിൽ</h2>
+  <div class="grid">
+    <a class="card" href="/staff/"><small>Live</small><b style="font-size:18px">Orders &amp; Billing</b></a>
+    {% if role == "owner" %}
+    <a class="card" href="/owner/menu/"><small>Manage</small><b style="font-size:18px">Menu &amp; Stock</b></a>
+    <a class="card" href="/owner/reports/"><small>Analyse</small><b style="font-size:18px">Sales Reports</b></a>
+    <a class="card" href="/owner/expenses/"><small>Record</small><b style="font-size:18px">Expenses</b></a>
+    <a class="card" href="/owner/tables/"><small>Print</small><b style="font-size:18px">Tables &amp; QR</b></a>
+    <a class="card" href="/owner/settings/"><small>Configure</small><b style="font-size:18px">Shop Settings</b></a>
+    {% else %}
+    <a class="card" href="/staff/qr/" target="_blank"><small>Print</small><b style="font-size:18px">Table QR codes</b></a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+const OWNER = {{ role|yesno:"true,false" }} && "{{ role }}" === "owner";
+function card(label, value, cls){ return `<div class="card ${cls||''}"><small>${label}</small><b>${value}</b></div>`; }
+
+async function load(){
+  try{
+    const d = await api('/owner/api/summary/');
+    let html = '';
+    if (OWNER){
+      html += card("Today's sales · ഇന്നത്തെ വിൽപ്പന", money(d.sales_today), 'ok');
+      html += card('Cash collected · പണം', money(d.cash_today));
+      html += card('UPI · UPI', money(d.upi_today));
+    }
+    html += card('Orders today · ഓർഡറുകൾ', d.orders_today);
+    html += card('Pending · തീർന്നിട്ടില്ല', d.pending_orders, d.pending_orders ? 'warn' : '');
+    html += card('Served today · നൽകി', d.completed_orders);
+    html += card('Open bills · തുറന്ന ബിൽ', d.open_bills);
+    if (OWNER) html += card('Expenses today · ചെലവ്', money(d.expenses_today));
+    $('#stats').innerHTML = html;
+    $('#closedBanner').style.display = d.shop.is_open ? 'none' : 'block';
+
+    if (d.low_stock.length){
+      $('#lowBox').style.display = 'block';
+      $('#lowTable').innerHTML = '<tr><th>Item</th><th class="num">In stock</th><th class="num">Alert level</th></tr>' +
+        d.low_stock.map(r => `<tr><td>${esc(r.name)}</td><td class="num"><span class="pill ${r.stock<=0?'out':'low'}">${r.stock<=0?'OUT':r.stock}</span></td><td class="num">${r.threshold}</td></tr>`).join('');
+    } else { $('#lowBox').style.display = 'none'; }
+  }catch(e){ $('#stats').innerHTML = card('Error', esc(e.message)); }
+}
+load(); setInterval(load, 30000);
+
+
+/* ---------------- Customer chat reports ---------------- */
+async function loadReports(){
+  if (!OWNER) return;
+  try {
+    const d = await api('/owner/api/chat-reports/');
+    const open = d.reports.filter(r => !r.handled);
+    $('#reportsBox').style.display = (d.enabled || d.reports.length) ? 'block' : 'none';
+    $('#reportList').innerHTML = open.length ? open.map(r => `
+      <div class="card warn" style="margin-bottom:10px">
+        <b style="font-size:16px">Table ${r.reported_table} (${esc(r.reported_group)}) was reported by Table ${r.reporter_table}</b>
+        <div class="note">${esc(new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(r.at)))}${r.reason ? ' · ' + esc(r.reason) : ''}${r.had_image ? ' · includes a photo' : ''}</div>
+        <pre style="white-space:pre-wrap;font:inherit;font-size:13px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px;margin:8px 0">${esc(r.evidence || '(no text messages)')}</pre>
+        <button class="btn danger sm" data-ban="${r.id}">Ban this customer's chat for today</button>
+        <button class="btn alt sm" data-dismiss="${r.id}">Dismiss</button>
+      </div>`).join('') : '<div class="card"><small>No open reports ✓</small></div>';
+  } catch(e) { /* chat not in use: nothing to show */ }
+}
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('button[data-ban],button[data-dismiss]'); if (!b) return;
+  const id = b.dataset.ban || b.dataset.dismiss;
+  if (b.dataset.ban && !confirm('Ban this phone from chat for today?')) return;
+  try { await api(`/owner/api/chat-reports/${id}/`, {method:'POST', body:{action: b.dataset.ban ? 'ban' : 'dismiss'}}); loadReports(); }
+  catch(e) { alert(e.message); }
+});
+loadReports(); setInterval(loadReports, 30000);
+
+/* ---------------- Chaya assistant ---------------- */
+if (OWNER && $('#chatLog')) {
+  const log = $('#chatLog'), input = $('#chatInput'), char = $('#chayaChar');
+  const QUICK = [
+    "ഇന്ന് എത്ര രൂപയുടെ കച്ചവടം നടന്നു?", "ഇന്ന് ഏറ്റവും കൂടുതൽ വിറ്റ ചായ ഏതാണ്?",
+    "ഏത് സാധനമാണ് സ്റ്റോക്ക് തീരാറായത്?", "ഇന്ന് എത്ര രൂപ ചെലവായി?",
+    "ഈ ആഴ്ചയിലെ കച്ചവടം എങ്ങനെയുണ്ട്?", "നാളെ എത്ര പാൽ വാങ്ങണം?",
+    "ഇന്നത്തെ ക്ലോസിങ് സമ്മറി", "How is my business?"
+  ];
+  const LABEL = {fact:'📊 Record · രേഖ', suggestion:'💡 Suggestion · നിർദ്ദേശം (estimate)', note:'ℹ️ Note · കുറിപ്പ്'};
+
+
+/* ---------------- Voice (browser text-to-speech) ---------------- */
+const VOICE = {on:false, name:'', voices:[]};
+try { const v = JSON.parse(localStorage.getItem('chayaVoice') || '{}'); VOICE.on = !!v.on; VOICE.name = v.name || ''; } catch(e) {}
+const speechOK = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+
+function saveVoice(){ try { localStorage.setItem('chayaVoice', JSON.stringify({on:VOICE.on, name:VOICE.name})); } catch(e) {} }
+function loadVoices(){
+  if (!speechOK) return;
+  VOICE.voices = speechSynthesis.getVoices();
+  const usable = VOICE.voices.filter(v => /^(ml|en)/i.test(v.lang));
+  const pick = $('#voicePick');
+  pick.innerHTML = usable.map(v => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+  pick.classList.toggle('hide', !usable.length || !VOICE.on);
+  if (VOICE.name && usable.some(v => v.name === VOICE.name)) pick.value = VOICE.name;
+  updateVoiceUi();
+}
+function hasMalayalamVoice(){ return VOICE.voices.some(v => /^ml/i.test(v.lang)); }
+function chooseVoice(lang){
+  const chosen = VOICE.voices.find(v => v.name === VOICE.name);
+  if (lang === 'ml') {
+    if (chosen && /^ml/i.test(chosen.lang)) return chosen;
+    return VOICE.voices.find(v => /^ml/i.test(v.lang)) || null;       // never read Malayalam with an English voice
+  }
+  if (chosen && /^en/i.test(chosen.lang)) return chosen;
+  return VOICE.voices.find(v => /^en-IN/i.test(v.lang)) || VOICE.voices.find(v => /^en/i.test(v.lang)) || null;
+}
+function updateVoiceUi(){
+  const t = $('#voiceToggle');
+  t.textContent = VOICE.on ? '🔊 Voice on · ശബ്ദം ഓൺ' : '🔇 Voice off · ശബ്ദം ഓഫ്';
+  t.setAttribute('aria-pressed', VOICE.on);
+  const msg = $('#voiceMsg');
+  if (!speechOK) { msg.textContent = 'This browser cannot speak. Try Chrome or Edge.'; return; }
+  msg.textContent = (VOICE.on && !hasMalayalamVoice())
+    ? 'No Malayalam voice on this device: Malayalam answers stay silent (English answers will speak). Edge or Chrome on Android usually has one.'
+    : '';
+}
+function cleanForSpeech(text, lang){
+  return text
+    .replace(/₹\s?([\d,]+)/g, (m, n) => n.replace(/,/g, '') + (lang === 'ml' ? ' രൂപ' : ' rupees'))
+    .replace(/≈/g, lang === 'ml' ? 'ഏകദേശം ' : 'about ')
+    .replace(/[•📊💡ℹ️]/g, ' ')
+    .replace(/\n+/g, '. ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+function speak(text, lang){
+  if (!speechOK || !VOICE.on || !text) return false;
+  const voice = chooseVoice(lang);
+  if (!voice) return false;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(cleanForSpeech(text, lang));
+  u.voice = voice; u.lang = voice.lang; u.rate = 0.95;
+  u.onstart = () => { $('#chayaChar').classList.add('talk'); $('#voiceStop').classList.remove('hide'); };
+  const done = () => { $('#chayaChar').classList.remove('talk'); $('#voiceStop').classList.add('hide'); };
+  u.onend = done; u.onerror = done;
+  speechSynthesis.speak(u);
+  return true;
+}
+if (speechOK) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+else { $('#voiceToggle').disabled = true; updateVoiceUi(); }
+$('#voiceToggle').onclick = () => {
+  VOICE.on = !VOICE.on; saveVoice();
+  if (!VOICE.on && speechOK) speechSynthesis.cancel();
+  loadVoices(); updateVoiceUi();
+};
+$('#voicePick').onchange = e => { VOICE.name = e.target.value; saveVoice(); };
+$('#voiceStop').onclick = () => { if (speechOK) speechSynthesis.cancel(); $('#voiceStop').classList.add('hide'); $('#chayaChar').classList.remove('talk'); };
+
+  function addUser(text){ const d = document.createElement('div'); d.className='msg-u'; d.textContent=text; log.appendChild(d); log.scrollTop=log.scrollHeight; }
+  function addBot(blocks, lang, silent){
+    const wrap = document.createElement('div'); wrap.className='msg-b';
+    blocks.forEach(b => {
+      const d = document.createElement('div'); d.className='blk ' + b.type;
+      const s = document.createElement('small'); s.textContent = LABEL[b.type] || '';
+      const t = document.createElement('span'); t.textContent = b.text;      // text only: no HTML injection
+      d.appendChild(s); d.appendChild(t); wrap.appendChild(d);
+    });
+    const spoken = blocks.filter(b => b.type !== 'note').map(b => b.text).join('. ') || blocks.map(b => b.text).join('. ');
+    if (speechOK) {
+      const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'say';
+      rb.textContent = '🔊 Listen · കേൾക്കുക';
+      rb.onclick = () => {
+        const prev = VOICE.on; VOICE.on = true;
+        if (!speak(spoken, lang || 'en')) $('#voiceMsg').textContent = (lang === 'ml' && !hasMalayalamVoice()) ? 'This device has no Malayalam voice.' : 'No voice available.';
+        VOICE.on = prev;
+      };
+      wrap.appendChild(rb);
+    }
+    log.appendChild(wrap); log.scrollTop = log.scrollHeight;
+    if (!silent) speak(spoken, lang || 'en');
+  }
+  async function ask(text){
+    text = (text || '').trim(); if (!text) return;
+    addUser(text); input.value = ''; $('#chatSend').disabled = true; char.classList.add('talk');
+    try {
+      const r = await api('/owner/api/assistant/', {method:'POST', body:{message:text}});
+      addBot(r.blocks, r.lang);
+    } catch(e) { addBot([{type:'note', text:'Sorry, I could not answer now. ' + e.message}], 'en', true); }
+    char.classList.remove('talk'); $('#chatSend').disabled = false; input.focus();
+  }
+  $('#quick').innerHTML = QUICK.map(q => `<button type="button">${esc(q)}</button>`).join('');
+  $('#quick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
+  $('#chatSend').onclick = () => ask(input.value);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') ask(input.value); });
+  addBot([{type:'note', text:'നമസ്കാരം! ഇന്നത്തെ കച്ചവടം, സ്റ്റോക്ക്, ചെലവ്, നാളത്തെ ഒരുക്കം ഒക്കെ ചോദിക്കാം. താഴെ ഒരു ചോദ്യം അമർത്തി നോക്കൂ.\nHello! Ask me about sales, stock, expenses or tomorrow. Tap a question below.'}], 'ml', true);
+}
+</script>
+{% endblock %}

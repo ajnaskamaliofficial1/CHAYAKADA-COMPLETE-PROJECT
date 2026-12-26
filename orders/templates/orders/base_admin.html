@@ -1,0 +1,27 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Main Admin{% endblock %} | CHAYAKADA</title>
+<link rel="stylesheet" href="/static/orders/fonts.css">
+<link rel="stylesheet" href="{% static 'orders/panel.css' %}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/main-admin/"><span>CHAYAKADA<small>MAIN ADMIN · പ്രധാന അഡ്മിൻ</small></span></a>
+  <form method="POST" action="/logout/">{% csrf_token %}<button class="logout" type="submit">LOGOUT · പുറത്തുകടക്കുക</button></form>
+</header>
+<nav class="tabs">
+  <a href="/main-admin/" data-nav="/main-admin/">Overview · അവലോകനം</a>
+  <a href="/main-admin/shops/" data-nav="/main-admin/shops/">Shops · കടകൾ</a>
+  <a href="/main-admin/reports/" data-nav="/main-admin/reports/">Reports · റിപ്പോർട്ട്</a>
+  <a href="/main-admin/audit/" data-nav="/main-admin/audit/">Audit log · ലോഗ്</a>
+  <a href="/main-admin/system/" data-nav="/main-admin/system/">System · സിസ്റ്റം</a>
+</nav>
+<main>{% block content %}{% endblock %}</main>
+<script src="{% static 'orders/panel.js' %}"></script>
+<script>$$('nav.tabs a').forEach(a => { if (a.dataset.nav === location.pathname) a.classList.add('on'); });</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

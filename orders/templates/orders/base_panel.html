@@ -1,0 +1,40 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Owner{% endblock %} | CHAYAKADA</title>
+<link rel="stylesheet" href="/static/orders/fonts.css">
+<link rel="stylesheet" href="{% static 'orders/panel.css' %}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/owner/">
+    {% if shop.logo %}<img src="{{ shop.logo.url }}" alt="">{% endif %}
+    <span>{{ shop.name }}<small>CHAYAKADA · {{ role|upper }}</small></span>
+  </a>
+  <form method="POST" action="/logout/">{% csrf_token %}<button class="logout" type="submit">LOGOUT · പുറത്തുകടക്കുക</button></form>
+</header>
+<nav class="tabs">
+  <a href="/owner/" data-nav="/owner/">Dashboard · ഡാഷ്ബോർഡ്</a>
+  <a href="/staff/" data-nav="/staff/">Orders · ഓർഡറുകൾ</a>
+  {% if role == "owner" %}
+  <a href="/owner/menu/" data-nav="/owner/menu/">Menu · മെനു</a>
+  <a href="/owner/reports/" data-nav="/owner/reports/">Reports · റിപ്പോർട്ട്</a>
+  <a href="/owner/expenses/" data-nav="/owner/expenses/">Expenses · ചെലവ്</a>
+  <a href="/owner/tables/" data-nav="/owner/tables/">Tables &amp; QR · മേശ</a>
+  <a href="/owner/settings/" data-nav="/owner/settings/">Settings · സെറ്റിംഗ്സ്</a>
+  {% else %}
+  <a href="/staff/qr/" target="_blank">QR codes</a>
+  {% endif %}
+</nav>
+<main>
+{% block content %}{% endblock %}
+</main>
+<script src="{% static 'orders/panel.js' %}"></script>
+<script>
+  $$('nav.tabs a').forEach(a => { if (a.dataset.nav === location.pathname) a.classList.add('on'); });
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

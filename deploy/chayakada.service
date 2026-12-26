@@ -1,0 +1,16 @@
+# /etc/systemd/system/chayakada.service
+[Unit]
+Description=CHAYAKADA (gunicorn)
+After=network.target
+
+[Service]
+User=chayakada
+Group=www-data
+WorkingDirectory=/srv/chayakada/app
+EnvironmentFile=/srv/chayakada/app/.env
+ExecStart=/srv/chayakada/venv/bin/gunicorn -c deploy/gunicorn.conf.py chayakada.wsgi:application
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

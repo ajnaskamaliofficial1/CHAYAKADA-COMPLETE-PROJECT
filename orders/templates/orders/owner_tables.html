@@ -1,0 +1,68 @@
+{% extends "orders/base_panel.html" %}
+{% block title %}Tables & QR{% endblock %}
+{% block content %}
+<h1>Tables &amp; QR · മേശകളും QR കോഡും</h1>
+<p class="sub">Each QR opens your shop and that exact table.</p>
+
+<div class="card noprint">
+  <div class="row">
+    <div><label>New table number · മേശ നമ്പർ</label><input id="num" type="number" min="1" max="999" inputmode="numeric"></div>
+    <button class="btn" id="add">Add table</button>
+    <a class="btn alt" href="/owner/api/tables/qr-all.zip">Download all QR (ZIP)</a>
+    <a class="btn alt" href="/staff/qr/" target="_blank">Print QR sheet</a>
+  </div>
+  <div id="msg" class="msg"></div>
+</div>
+
+<div class="grid" id="list" style="margin-top:16px"></div>
+<p class="note">A table with past bills is switched off instead of deleted, so your sales history stays correct.
+QR links use SITE_URL from your settings file; set it to your real website address before printing QR codes for customers.</p>
+{% endblock %}
+{% block scripts %}
+<script>
+const msg = $('#msg');
+async function load(){
+  try{
+    const d = await api('/owner/api/tables/');
+    $('#list').innerHTML = d.tables.length ? d.tables.map(t => `
+      <div class="card" style="${t.active?'':'opacity:.55'}">
+        <small>Table</small><b>${t.number}</b>
+        <div style="margin:8px 0">
+          <span class="pill ${t.status==='occupied'?'low':'ok'}">${t.status==='occupied' ? 'Occupied · ബിൽ ' + money(t.open_bill_total) : 'Free'}</span>
+          ${t.active ? '' : '<span class="pill out">Off</span>'}
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <a class="btn alt sm" href="/owner/api/tables/${t.id}/qr.png">QR</a>
+          <button class="btn alt sm" data-ren="${t.id}" data-n="${t.number}">Renumber</button>
+          <button class="btn alt sm" data-toggle="${t.id}" data-active="${t.active}">${t.active?'Switch off':'Switch on'}</button>
+          <button class="btn danger sm" data-del="${t.id}">Remove</button>
+        </div>
+      </div>`).join('') : '<div class="card">No tables yet. Add table 1 to start.</div>';
+  }catch(e){ show(msg, e.message, false); }
+}
+$('#add').onclick = async () => {
+  hide(msg);
+  try{ await api('/owner/api/tables/', {method:'POST', body:{number:$('#num').value}}); $('#num').value=''; await load(); }
+  catch(e){ show(msg, e.message, false); }
+};
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('button'); if(!b) return;
+  hide(msg);
+  try{
+    if (b.dataset.ren){
+      const n = prompt('New table number', b.dataset.n); if (!n) return;
+      await api(`/owner/api/tables/${b.dataset.ren}/`, {method:'PATCH', body:{number:n}});
+      show(msg, 'Renumbered. Print a NEW QR for this table; the old QR now points to the old number.', true);
+    } else if (b.dataset.toggle){
+      await api(`/owner/api/tables/${b.dataset.toggle}/`, {method:'PATCH', body:{active: b.dataset.active !== 'true'}});
+    } else if (b.dataset.del){
+      if (!confirm('Remove this table?')) return;
+      const r = await api(`/owner/api/tables/${b.dataset.del}/`, {method:'DELETE'});
+      if (r.deactivated) show(msg, 'This table has bill history, so it was switched off instead of deleted.', true);
+    } else return;
+    await load();
+  }catch(e){ show(msg, e.message, false); }
+});
+load();
+</script>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "orders/base_admin.html" %}
+{% block title %}System{% endblock %}
+{% block content %}
+<h1>System · സിസ്റ്റം</h1>
+<div id="warn"></div>
+<div class="grid" id="kpi"></div>
+<section class="block"><h2>Database backup · ബാക്കപ്പ്</h2>
+  <div class="card"><p class="note" style="margin:0 0 10px">Makes a safe copy of the database in the <b>backups</b> folder on the server. Do this before every update. To restore: stop the site, copy a backup file over <b>db.sqlite3</b>, start again.</p>
+  <button class="btn" id="bk">Create backup now</button><div id="msg" class="msg"></div>
+  <div class="scroll"><table id="bks" style="margin-top:10px"></table></div></div></section>
+{% endblock %}
+{% block scripts %}
+<script>
+const msg = $('#msg');
+async function load(){
+  const d = await api('/main-admin/api/system/');
+  $('#warn').innerHTML = d.warnings.map(w => `<div class="msg err">⚠ ${esc(w)}</div>`).join('');
+  const k = (l,v,c) => `<div class="card ${c||''}"><small>${l}</small><b style="font-size:20px">${v}</b></div>`;
+  $('#kpi').innerHTML = k('Database', d.database_ok ? 'OK ✓' : 'PROBLEM', d.database_ok ? 'ok' : 'warn') + k('Engine', esc(d.database_engine)) +
+    k('DB size', d.database_mb + ' MB') + k('Django', d.django) + k('Python', d.python) +
+    k('Shops', d.counts.shops) + k('Orders', d.counts.orders) + k('Users', d.counts.users) +
+    k('Debug mode', d.debug_mode ? 'ON (not for live)' : 'Off', d.debug_mode ? 'warn' : 'ok') +
+    k('Shops with online payment', d.shops_with_online_payment) + k('Django admin address', esc(d.django_admin_path));
+  $('#bks').innerHTML = '<tr><th>Backup file</th><th class="num">Size</th></tr>' +
+    (d.backups.length ? d.backups.map(b => `<tr><td>${esc(b.name)}</td><td class="num">${b.mb} MB</td></tr>`).join('') : '<tr><td colspan="2">No backups yet</td></tr>');
+}
+$('#bk').onclick = async () => { hide(msg); try{ const r = await api('/main-admin/api/backup/', {method:'POST'}); show(msg, 'Saved: ' + r.file, true); load(); }catch(e){ show(msg, e.message, false); } };
+load().catch(e => show(msg, e.message, false));
+</script>
+{% endblock %}

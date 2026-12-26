@@ -1,0 +1,103 @@
+{% extends "orders/base_panel.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Sales Reports · വിൽപ്പന റിപ്പോർട്ട്</h1>
+<p class="sub" id="period"></p>
+
+<div class="card noprint">
+  <div class="row">
+    <div><label>Period · കാലയളവ്</label>
+      <select id="range">
+        <option value="today">Today · ഇന്ന്</option>
+        <option value="week">Last 7 days · കഴിഞ്ഞ 7 ദിവസം</option>
+        <option value="month">This month · ഈ മാസം</option>
+        <option value="custom">Custom dates · തീയതി തിരഞ്ഞെടുക്കുക</option>
+      </select></div>
+    <div id="cs" style="display:none"><label>From</label><input type="date" id="start"></div>
+    <div id="ce" style="display:none"><label>To</label><input type="date" id="end"></div>
+    <button class="btn" id="go">Show</button>
+    <button class="btn alt" onclick="window.print()">Print</button>
+    <a class="btn alt" id="csv" href="#">Download CSV</a>
+  </div>
+  <div id="msg" class="msg"></div>
+</div>
+
+<div class="grid" id="kpi" style="margin-top:16px"></div>
+<p class="note" id="note"></p>
+
+<section class="block"><h2>Day by day · ദിവസവും</h2>
+  <div class="card scroll"><table id="daily"></table></div></section>
+
+<div class="grid" style="margin-top:20px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+  <section><h2 style="color:var(--brown);font-size:20px;margin-bottom:10px">Best selling · ഏറ്റവും കൂടുതൽ</h2>
+    <div class="card scroll"><table id="best"></table></div></section>
+  <section><h2 style="color:var(--brown);font-size:20px;margin-bottom:10px">Least selling · ഏറ്റവും കുറവ്</h2>
+    <div class="card scroll"><table id="least"></table></div></section>
+</div>
+
+<section class="block"><h2>Expenses by category · ചെലവ്</h2>
+  <div class="card scroll"><table id="cats"></table></div></section>
+
+<section class="block"><h2>Stock report · സ്റ്റോക്ക്</h2>
+  <div class="card scroll"><table id="stock"></table></div></section>
+
+<section class="block"><h2>Recent stock movements · സ്റ്റോക്ക് ചരിത്രം</h2>
+  <div class="card scroll"><table id="moves"></table></div></section>
+{% endblock %}
+{% block scripts %}
+<script>
+const CAT = {milk:'Milk · പാൽ',sugar:'Sugar · പഞ്ചസാര',tea_powder:'Tea powder · ചായപ്പൊടി',snacks:'Snacks · പലഹാരം',electricity:'Electricity · കറന്റ്',staff:'Staff · ജോലിക്കാർ',rent:'Rent · വാടക',other:'Other · മറ്റുള്ളവ'};
+const msg = $('#msg');
+$('#range').onchange = () => { const c = $('#range').value === 'custom'; $('#cs').style.display = $('#ce').style.display = c ? 'block' : 'none'; };
+$('#start').value = $('#end').value = todayISO();
+
+function qs(){
+  const r = $('#range').value;
+  return r === 'custom' ? `range=custom&start=${$('#start').value}&end=${$('#end').value}` : `range=${r}`;
+}
+function istTime(iso){
+  return new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(iso));
+}
+function itemTable(rows){
+  return '<tr><th>Item</th><th class="num">Qty</th><th class="num">Amount</th></tr>' +
+    (rows.length ? rows.map(i => `<tr><td>${esc(i.name)}</td><td class="num">${i.qty}</td><td class="num">${money(i.revenue)}</td></tr>`).join('') : '<tr><td colspan="3">No sales yet</td></tr>');
+}
+
+async function load(){
+  hide(msg);
+  try{
+    const d = await api('/owner/api/report/?' + qs());
+    $('#csv').href = '/owner/api/report.csv?' + qs();
+    $('#period').textContent = d.start === d.end ? d.start : `${d.start} → ${d.end}`;
+    const k = (l,v,c) => `<div class="card ${c||''}"><small>${l}</small><b>${v}</b></div>`;
+    $('#kpi').innerHTML =
+      k('Collected sales · വിൽപ്പന', money(d.sales.collected), 'ok') +
+      k('Cash · പണം', money(d.sales.cash)) +
+      k('UPI · gateway verified', money(d.sales.upi_verified)) + k('UPI · owner confirmed', money(d.sales.upi_owner_confirmed)) +
+      k('Orders', d.orders.count) +
+      k('Cancelled', d.orders.cancelled) +
+      k('Expenses · ചെലവ്', money(d.expenses.total)) +
+      k('Estimated profit/loss (estimate)', money(d.estimated_profit), d.estimated_profit < 0 ? 'warn' : '');
+    $('#note').textContent = d.note + ' Only paid bills count as sales.';
+
+    $('#daily').innerHTML = '<tr><th>Date</th><th class="num">Sales</th><th class="num">Orders</th><th class="num">Expenses</th></tr>' +
+      d.daily.map(x => `<tr><td>${x.date}</td><td class="num">${money(x.sales)}</td><td class="num">${x.orders}</td><td class="num">${money(x.expenses)}</td></tr>`).join('');
+    $('#best').innerHTML = itemTable(d.best_selling);
+    $('#least').innerHTML = itemTable(d.least_selling);
+
+    const cats = Object.entries(d.expenses.by_category);
+    $('#cats').innerHTML = '<tr><th>Category</th><th class="num">Amount</th></tr>' +
+      (cats.length ? cats.map(([c,a]) => `<tr><td>${esc(CAT[c]||c)}</td><td class="num">${money(a)}</td></tr>`).join('') : '<tr><td colspan="2">No expenses recorded</td></tr>');
+
+    $('#stock').innerHTML = '<tr><th>Item</th><th class="num">In stock</th><th class="num">Total added</th><th class="num">Total sold</th><th>Status</th></tr>' +
+      d.stock.map(s => `<tr><td>${esc(s.name)}</td><td class="num">${s.stock}</td><td class="num">${s.total_added}</td><td class="num">${s.total_sold}</td><td><span class="pill ${s.out?'out':s.low?'low':'ok'}">${s.out?'OUT':s.low?'LOW':'OK'}</span></td></tr>`).join('');
+
+    const T = {added:'Added',sold:'Sold',returned:'Returned'};
+    $('#moves').innerHTML = '<tr><th>When (IST)</th><th>Item</th><th>Type</th><th class="num">Qty</th></tr>' +
+      (d.stock_movements.length ? d.stock_movements.map(m => `<tr><td>${istTime(m.at)}</td><td>${esc(m.item)}</td><td>${T[m.type]||m.type}</td><td class="num">${m.quantity}</td></tr>`).join('') : '<tr><td colspan="4">No movements</td></tr>');
+  }catch(e){ show(msg, e.message, false); }
+}
+$('#go').onclick = load;
+load();
+</script>
+{% endblock %}

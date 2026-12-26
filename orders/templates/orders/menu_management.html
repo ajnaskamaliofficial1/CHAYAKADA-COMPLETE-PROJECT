@@ -1,0 +1,716 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu Management | Chayakada</title>
+
+<link rel="stylesheet" href="/static/orders/fonts.css">
+
+<style>
+:root {
+    --brown: #7a3b0c;
+    --orange: #d98a2b;
+    --cream: #f6e9d8;
+    --border: #ead9c6;
+    --text: #7a3b0c;
+    --muted: #947b68;
+    --green: #218653;
+    --red: #b00020;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #fff;
+    color: var(--brown);
+    font-family: 'Plus Jakarta Sans','Noto Sans Malayalam','Nirmala UI','Kartika',sans-serif;
+    overflow-x: hidden;
+}
+
+header {
+    min-height: 76px;
+    padding: 15px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    gap: 15px;
+}
+
+.logo {
+    font-family: Anton,'Noto Sans Malayalam','Nirmala UI','Kartika',sans-serif;
+    font-size: 27px;
+    letter-spacing: 1px;
+    color: var(--brown);
+}
+
+.logo span {
+    color: var(--orange);
+}
+
+.shop-label {
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 4px;
+    color: var(--muted);
+}
+
+.back {
+    display: inline-block;
+    text-decoration: none;
+    color: var(--brown);
+    border: 1.5px solid var(--brown);
+    border-radius: 99px;
+    padding: 10px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.back:hover {
+    background: var(--brown);
+    color: #fff;
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 45px 20px 100px;
+}
+
+.hero {
+    padding: 38px 30px;
+    background: var(--brown);
+    color: #fff;
+    border-radius: 22px;
+    margin-bottom: 35px;
+}
+
+.hero small {
+    color: var(--orange);
+    font-weight: 800;
+    letter-spacing: 2px;
+    font-size: 11px;
+}
+
+.hero h1 {
+    font-family: Anton,'Noto Sans Malayalam','Nirmala UI','Kartika',sans-serif;
+    font-size: clamp(35px, 7vw, 65px);
+    font-weight: 400;
+    text-transform: uppercase;
+    margin: 12px 0;
+    line-height: 1.05;
+}
+
+.hero p {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #f5dfc8;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.toolbar h2 {
+    font-family: Anton,'Noto Sans Malayalam','Nirmala UI','Kartika',sans-serif;
+    font-size: 27px;
+    font-weight: 400;
+    letter-spacing: .5px;
+}
+
+.add-button {
+    border: 0;
+    background: var(--brown);
+    color: white;
+    padding: 13px 20px;
+    border-radius: 99px;
+    font-family: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.add-button:hover {
+    background: var(--orange);
+    color: var(--brown);
+}
+
+.form-panel {
+    display: none;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.form-panel.show {
+    display: block;
+}
+
+.form-panel h3 {
+    margin-bottom: 20px;
+    color: var(--brown);
+    font-family: Anton,'Noto Sans Malayalam','Nirmala UI','Kartika',sans-serif;
+    font-size: 24px;
+    font-weight: 400;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.field label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+}
+
+.field input,
+.field select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    background: #fff;
+    color: var(--brown);
+    font: inherit;
+}
+
+.field input:focus,
+.field select:focus {
+    border-color: var(--orange);
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+.form-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.primary-button,
+.cancel-button {
+    border: 0;
+    border-radius: 99px;
+    padding: 12px 22px;
+    font-family: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.primary-button {
+    background: var(--brown);
+    color: white;
+}
+
+.primary-button:hover {
+    background: var(--orange);
+    color: var(--brown);
+}
+
+.cancel-button {
+    background: var(--cream);
+    color: var(--brown);
+}
+
+.message {
+    margin-bottom: 15px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.menu-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(90,40,0,.05);
+    transition: .2s;
+}
+
+.menu-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 25px rgba(90,40,0,.10);
+}
+
+.item-image {
+    height: 190px;
+    background: var(--cream);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.card-content {
+    padding: 20px;
+}
+
+.category {
+    display: inline-block;
+    background: var(--cream);
+    color: var(--brown);
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.card-content h3 {
+    font-size: 19px;
+    margin: 12px 0 8px;
+}
+
+.price {
+    color: var(--brown);
+    font-size: 21px;
+    font-weight: 900;
+}
+
+.stock {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.status {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.available {
+    color: var(--green);
+}
+
+.unavailable {
+    color: var(--red);
+}
+
+.card-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 17px;
+    flex-wrap: wrap;
+}
+
+.card-buttons button {
+    flex: 1;
+    border: 0;
+    padding: 10px;
+    border-radius: 99px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.edit-button {
+    background: var(--cream);
+    color: var(--brown);
+}
+
+.toggle-button {
+    background: #e5f3e9;
+    color: var(--green);
+}
+
+.delete-button {
+    background: #fce9e7;
+    color: var(--red);
+}
+
+.empty {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 45px 20px;
+    text-align: center;
+    border-radius: 18px;
+    color: var(--muted);
+    grid-column: 1 / -1;
+    font-size: 13px;
+}
+
+@media(max-width: 850px) {
+    .menu-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 550px) {
+    header {
+        padding: 14px;
+    }
+
+    .logo {
+        font-size: 22px;
+    }
+
+    .back {
+        padding: 9px 12px;
+        font-size: 10px;
+    }
+
+    main {
+        padding: 25px 13px 60px;
+    }
+
+    .hero {
+        padding: 25px;
+    }
+
+    .menu-grid,
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .full {
+        grid-column: auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <div class="logo">CHAYA<span>KADA</span></div>
+        <div class="shop-label">{{ shop.name }} · MENU MANAGEMENT</div>
+    </div>
+
+    <a class="back" href="/owner/">← BACK TO DASHBOARD</a>
+</header>
+
+<main>
+
+<section class="hero">
+    <small>SHOP MANAGEMENT</small>
+    <h1>Menu Management</h1>
+    <p>{{ shop.name }} · Manage your shop items, prices, images and stock.</p>
+</section>
+
+<div class="toolbar">
+    <h2>YOUR MENU ITEMS</h2>
+    <button class="add-button" onclick="openAddForm()">+ ADD NEW ITEM</button>
+</div>
+
+<div id="message" class="message"></div>
+
+<section class="form-panel" id="itemForm">
+    <h3 id="formTitle">Add New Item</h3>
+
+    <form id="menuForm">
+        {% csrf_token %}
+
+        <div class="form-grid">
+
+            <div class="field">
+                <label>ITEM NAME</label>
+                <input type="text" id="itemName" required>
+            </div>
+
+            <div class="field">
+                <label>CATEGORY</label>
+                <input type="text" id="itemCategory" placeholder="Chaya / Snacks" required>
+            </div>
+
+            <div class="field">
+                <label>PRICE (₹)</label>
+                <input type="number" id="itemPrice" min="0" step="0.01" required>
+            </div>
+
+            <div class="field" id="stockField">
+                <label>INITIAL STOCK</label>
+                <input type="number" id="itemStock" min="0" value="0">
+            </div>
+
+            <div class="field full">
+                <label>ITEM IMAGE</label>
+                <input type="file" id="itemImage" accept="image/*">
+            </div>
+
+        </div>
+
+        <div class="form-buttons">
+            <button type="submit" class="primary-button">SAVE ITEM</button>
+            <button type="button" class="cancel-button" onclick="closeForm()">CANCEL</button>
+        </div>
+    </form>
+</section>
+
+<section class="menu-grid" id="menuGrid">
+    <div class="empty">Loading menu...</div>
+</section>
+
+</main>
+
+<script>
+const API = "/staff/api/menu/";
+const ITEM_API = "/staff/api/menu/";
+
+let items = [];
+let editingId = null;
+
+function csrfToken() {
+    const match = document.cookie.match(/(?:^|; )csrftoken=([^;]*)/);
+    return match ? decodeURIComponent(match[1]) : "";
+}
+
+function showMessage(text, error = false) {
+    const box = document.getElementById("message");
+    box.textContent = text;
+    box.style.color = error ? "#b00020" : "#218653";
+}
+
+function openAddForm() {
+    editingId = null;
+    document.getElementById("menuForm").reset();
+    document.getElementById("formTitle").textContent = "Add New Item";
+    document.getElementById("stockField").style.display = "flex";
+    document.getElementById("itemForm").classList.add("show");
+    window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+function closeForm() {
+    document.getElementById("itemForm").classList.remove("show");
+    editingId = null;
+}
+
+async function loadMenu() {
+    const grid = document.getElementById("menuGrid");
+
+    try {
+        const response = await fetch(API, {
+            headers: {"Accept": "application/json"}
+        });
+
+        if (!response.ok) {
+            throw new Error("Menu loading failed (" + response.status + ")");
+        }
+
+        const data = await response.json();
+        items = Array.isArray(data) ? data : (data.items || []);
+        renderMenu();
+
+    } catch (error) {
+        grid.innerHTML = '<div class="empty">Unable to load menu. ' +
+            escapeHTML(error.message) + '</div>';
+    }
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function renderMenu() {
+    const grid = document.getElementById("menuGrid");
+
+    if (!items.length) {
+        grid.innerHTML = '<div class="empty">No menu items yet. Click ADD NEW ITEM to create your menu.</div>';
+        return;
+    }
+
+    grid.innerHTML = items.map(item => {
+        const image = item.image
+            ? `<img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}">`
+            : "No Image";
+
+        const available = item.is_available;
+
+        return `
+        <article class="menu-card">
+            <div class="item-image">${image}</div>
+
+            <div class="card-content">
+                <span class="category">${escapeHTML(item.category || "General")}</span>
+                <h3>${escapeHTML(item.name)}</h3>
+                <div class="price">₹${Number(item.price).toFixed(2)}</div>
+                <div class="stock">Available stock: ${Number(item.stock || 0)}</div>
+
+                <div class="status ${available ? "available" : "unavailable"}">
+                    ${available ? "AVAILABLE" : "UNAVAILABLE"}
+                </div>
+
+                <div class="card-buttons">
+                    <button class="edit-button" onclick="editItem(${item.id})">EDIT</button>
+                    <button class="toggle-button" onclick="toggleItem(${item.id})">
+                        ${available ? "DISABLE" : "ENABLE"}
+                    </button>
+                    <button class="delete-button" onclick="deleteItem(${item.id})">DELETE</button>
+                </div>
+            </div>
+        </article>`;
+    }).join("");
+}
+
+function editItem(id) {
+    const item = items.find(x => x.id === id);
+    if (!item) return;
+
+    editingId = id;
+
+    document.getElementById("formTitle").textContent = "Edit Menu Item";
+    document.getElementById("itemName").value = item.name;
+    document.getElementById("itemCategory").value = item.category || "";
+    document.getElementById("itemPrice").value = item.price;
+    document.getElementById("itemImage").value = "";
+
+    document.getElementById("stockField").style.display = "none";
+    document.getElementById("itemForm").classList.add("show");
+
+    window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+document.getElementById("menuForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const formData = new FormData();
+
+    formData.append("name", document.getElementById("itemName").value);
+    formData.append("category", document.getElementById("itemCategory").value);
+    formData.append("price", document.getElementById("itemPrice").value);
+
+    if (!editingId) {
+        formData.append("stock", document.getElementById("itemStock").value || "0");
+    }
+
+    const image = document.getElementById("itemImage").files[0];
+    if (image) formData.append("image", image);
+
+    const url = editingId ? ITEM_API + editingId + "/" : API;
+
+    try {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": csrfToken()
+            },
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || result.message || "Unable to save item");
+        }
+
+        showMessage(editingId ? "Item updated successfully." : "New item added successfully.");
+        closeForm();
+        await loadMenu();
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+});
+
+async function toggleItem(id) {
+    const item = items.find(x => x.id === id);
+    if (!item) return;
+
+    try {
+        const response = await fetch(ITEM_API + id + "/", {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrfToken()
+            },
+            body: JSON.stringify({
+                is_available: !item.is_available
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Unable to update availability");
+        }
+
+        showMessage("Item availability updated.");
+        await loadMenu();
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+}
+
+async function deleteItem(id) {
+    if (!confirm("Are you sure you want to delete this menu item?")) return;
+
+    try {
+        const response = await fetch(ITEM_API + id + "/", {
+            method: "DELETE",
+            headers: {
+                "X-CSRFToken": csrfToken()
+            }
+        });
+
+        if (!response.ok) {
+            const result = await response.json();
+            throw new Error(result.error || "Unable to delete item");
+        }
+
+        showMessage("Item deleted.");
+        await loadMenu();
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+}
+
+loadMenu();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+{% extends "orders/base_admin.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1>All shops · എല്ലാ കടകളും</h1>
+<p class="sub">Live numbers from every shop. Each shop's data stays separate.</p>
+<div class="grid" id="kpi"><div class="card"><small>Loading…</small></div></div>
+<section class="block"><h2>Shop-wise · കട തിരിച്ച്</h2>
+  <div class="card scroll"><table id="shops"></table></div></section>
+<p class="note" id="note"></p>
+{% endblock %}
+{% block scripts %}
+<script>
+const k = (l,v,c) => `<div class="card ${c||''}"><small>${l}</small><b>${v}</b></div>`;
+(async () => {
+  try{
+    const d = await api('/main-admin/api/overview/');
+    $('#kpi').innerHTML =
+      k('Total shops · കടകൾ', d.total_shops) + k('Active', d.active_shops, 'ok') +
+      k('Inactive', d.inactive_shops, d.inactive_shops ? 'warn' : '') + k('Owners', d.owners) +
+      k('Orders today', d.orders_today) + k('Sales today', money(d.sales_today), 'ok') +
+      k('Sales this month', money(d.sales_month)) + k('Total orders (all time)', d.total_orders) +
+      k('Total sales (all time)', money(d.total_sales));
+    $('#shops').innerHTML = '<tr><th>Shop</th><th>Status</th><th class="num">Sales today</th><th class="num">Orders today</th><th class="num">Sales month</th><th class="num">Open bills</th><th class="num">Low stock</th></tr>' +
+      d.shops.map(s => `<tr><td><b>${esc(s.name)}</b><br><small style="color:var(--muted)">${esc(s.slug)}</small></td>
+        <td>${s.active ? '<span class="pill ok">Active</span>' : '<span class="pill out">Inactive</span>'}${s.is_open ? '' : ' <span class="pill low">Closed now</span>'}</td>
+        <td class="num">${money(s.sales_today)}</td><td class="num">${s.orders_today}</td><td class="num">${money(s.sales_month)}</td>
+        <td class="num">${s.open_bills}</td><td class="num">${s.low_stock ? '<span class="pill low">'+s.low_stock+'</span>' : '0'}</td></tr>`).join('');
+    $('#note').textContent = d.note;
+  }catch(e){ $('#kpi').innerHTML = k('Error', esc(e.message)); }
+})();
+</script>
+{% endblock %}

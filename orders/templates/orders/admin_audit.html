@@ -1,0 +1,24 @@
+{% extends "orders/base_admin.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log · പ്രവർത്തന ലോഗ്</h1>
+<p class="sub">Who changed what (latest 300). Order status, payments, expenses, stock-related settings, accounts and shops are recorded.</p>
+<div class="card noprint"><div class="row"><div><label>Shop</label><select id="shop"><option value="">All shops</option></select></div></div></div>
+<div class="card scroll" style="margin-top:14px"><table id="t"></table></div>
+{% endblock %}
+{% block scripts %}
+<script>
+const fmt = iso => new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(iso));
+async function load(){
+  const q = $('#shop').value ? '?shop=' + $('#shop').value : '';
+  const d = await api('/main-admin/api/audit/' + q);
+  $('#t').innerHTML = '<tr><th>When (IST)</th><th>Shop</th><th>User</th><th>Action</th><th>Detail</th></tr>' +
+    (d.logs.length ? d.logs.map(l => `<tr><td>${fmt(l.at)}</td><td>${esc(l.shop)}</td><td>${esc(l.user)}</td><td><span class="pill">${esc(l.action)}</span></td><td>${esc(l.detail)}</td></tr>`).join('') : '<tr><td colspan="5">Nothing recorded yet</td></tr>');
+}
+(async () => {
+  const s = await api('/main-admin/api/shops/');
+  s.shops.forEach(x => $('#shop').insertAdjacentHTML('beforeend', `<option value="${x.id}">${esc(x.name)}</option>`));
+  $('#shop').onchange = load; load();
+})();
+</script>
+{% endblock %}

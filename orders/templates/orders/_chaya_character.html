@@ -1,0 +1,42 @@
+<!-- The CHAYAKADA tea cartoon: same drawing as on the customer page (frontend/chaya.html) -->
+<style>
+.cc{position:relative;width:min(100%,190px);margin:0 auto;padding-bottom:20%}
+.cc .bw{position:relative;transform-origin:50% 100%;animation:ccbob 3.2s ease-in-out infinite}
+.cc .bd{display:block;width:100%}
+.cc .leg{position:absolute;top:92%;width:9%;height:17%;background:#5a2a08;border-radius:99px}
+.cc .leg:after{content:"";position:absolute;bottom:-6%;left:-60%;width:220%;height:24%;background:#222;border-radius:50%}
+.cc .l1{left:35%}.cc .l2{left:56%}
+.cc .stm{position:absolute;left:28%;right:28%;top:-9%;height:11%;display:flex;justify-content:space-between}
+.cc .stm i{width:30%;height:100%;border-radius:50%;background:radial-gradient(circle,rgba(185,170,155,.75),transparent 70%);opacity:0;animation:ccst 1.8s ease-in infinite}
+.cc .stm i:nth-child(2){animation-delay:.6s}.cc .stm i:nth-child(3){animation-delay:1.2s}
+.cc .eye{transform-box:fill-box;transform-origin:center;animation:ccblink 5s infinite}
+.cc .fr{transform-box:fill-box;transform-origin:center}
+.cc .o{display:none}
+.cc.talk .o{display:block;transform-box:fill-box;transform-origin:center;animation:ccmouth .35s ease-in-out infinite alternate}
+.cc.talk .sm{display:none}
+.cc.talk .bw{animation-duration:.7s}
+@keyframes ccbob{0%,100%{transform:rotate(-1.5deg)}50%{transform:translateY(-5px) rotate(1.5deg)}}
+@keyframes ccst{0%{opacity:0;transform:translateY(40%)}40%{opacity:.9}100%{opacity:0;transform:translateY(-120%)}}
+@keyframes ccblink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes ccmouth{from{transform:scaleY(.5)}to{transform:scaleY(1.1)}}
+@media (prefers-reduced-motion:reduce){.cc .bw,.cc .eye,.cc .stm i,.cc.talk .o{animation:none}}
+</style>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#8a4510"/><stop offset=".45" stop-color="#d98a2b"/><stop offset="1" stop-color="#7a3b0c"/></linearGradient>
+</defs></svg>
+<div class="cc" id="chayaChar" role="img" aria-label="Chaya assistant"><div class="bw">
+<div class="stm"><i></i><i></i><i></i></div>
+<div class="leg l1"></div><div class="leg l2"></div>
+<svg class="bd" viewBox="30 70 140 200" width="100%">
+<path d="M62 170Q40 182 44 204" stroke="#c9d6dc" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M138 170Q160 182 156 204" stroke="#c9d6dc" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M52 82H148L138 250Q137 260 128 260H72Q63 260 62 250Z" fill="#e8f1f5" fill-opacity=".85" stroke="#b9ccd4" stroke-width="3"/>
+<path d="M57 112H143L136 250Q135 256 128 256H72Q65 256 64 250Z" fill="url(#tg)"/>
+<ellipse class="fr" cx="100" cy="112" rx="45" ry="13" fill="#f6e3c4"/>
+<path d="M68 124C66 170 68 210 72 244" stroke="#fff" stroke-opacity=".4" stroke-width="6" stroke-linecap="round" fill="none"/>
+<g class="eye"><ellipse cx="84" cy="158" rx="11" ry="14" fill="#fff"/><circle cx="86" cy="161" r="6" fill="#1b1b1b"/></g>
+<g class="eye"><ellipse cx="116" cy="158" rx="11" ry="14" fill="#fff"/><circle cx="118" cy="161" r="6" fill="#1b1b1b"/></g>
+<path class="sm" d="M88 188Q100 198 112 188" stroke="#2c1204" stroke-width="4" stroke-linecap="round" fill="none"/>
+<ellipse class="o" cx="100" cy="193" rx="12" ry="14" fill="#2c1204"/>
+</svg>
+</div></div>

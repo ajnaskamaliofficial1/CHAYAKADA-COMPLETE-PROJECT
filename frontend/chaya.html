@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chayakada – Sip the Chai</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="/static/orders/fonts.css">
+
+<style>
+:root{--t:#7a3b0c;--a:#d98a2b;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+html,body{background:#fff;font-family:'Plus Jakarta Sans','Noto Sans Malayalam','Nirmala UI','Kartika',system-ui,sans-serif;color:var(--t)}
+body{overflow-x:hidden}
+.hero{position:relative;height:100vh;height:100svh;background:#fff;overflow:hidden}
+.logo img{height:30px;width:30px;border-radius:50%;object-fit:cover}
+.logo{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;z-index:20;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.94);padding:5px 14px;border-radius:99px;box-shadow:0 2px 10px rgba(122,59,12,.12);font-family:Anton,'Noto Sans Malayalam','Nirmala UI','Kartika',sans-serif;font-size:26px;letter-spacing:1px;color:var(--t);opacity:0;transition:opacity 1.5s 1s}
+.in .logo{opacity:1}
+.h1{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:Anton,'Noto Sans Malayalam','Nirmala UI','Kartika',sans-serif;font-size:clamp(84px,24vw,360px);line-height:.88;text-transform:uppercase;opacity:0;transform:scale(1.08);transition:opacity 2s .3s,transform 2.5s .3s;z-index:1}
+.in .h1{opacity:1;transform:none}
+.sub{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);left:0;right:0;text-align:center;font-weight:600;font-size:15px;line-height:1.7;opacity:0;transition:opacity 2s 1.6s;z-index:1}
+.in .sub{opacity:1}
+#fall{position:fixed;inset:0;z-index:5;pointer-events:none}
+.c,.c .m{will-change:transform}.c{position:absolute}
+.c .f{opacity:0;transform:scale(.6);transition:opacity 1.8s,transform 2.2s cubic-bezier(.2,.8,.2,1)}
+.in .c .f{opacity:1;transform:none}
+.c svg{width:100%;height:auto;display:block;animation:fl 5s ease-in-out infinite alternate}
+@keyframes fl{from{transform:translateY(-10px) rotate(-5deg)}to{transform:translateY(12px) rotate(6deg)}}
+.s2{position:relative;min-height:150vh;background:var(--t);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12vh 24px;z-index:2}
+.s2 h2{font-family:Anton,'Noto Sans Malayalam','Nirmala UI','Kartika',sans-serif;font-size:clamp(60px,13vw,200px);line-height:.95;text-transform:uppercase}
+.s2 p{max-width:460px;margin-top:22px;line-height:1.7;opacity:.95}
+.s2 a{margin-top:30px;background:#fff;color:var(--t);padding:14px 30px;border-radius:99px;font-weight:600;text-decoration:none}
+#intro{position:fixed;inset:0;z-index:100;background:#fff;overflow:hidden;transition:opacity 3s ease}
+#intro.out{opacity:0;pointer-events:none}
+#fx{position:absolute;inset:0;width:100%;height:100%;z-index:3}
+#char{position:absolute;left:50%;bottom:20vh;width:min(40vw,230px);margin-left:calc(min(40vw,230px)/-2);transform:translateX(-90vw);transition:transform 2.8s linear;z-index:2;will-change:transform}
+#char.go{transform:none}
+#char .b{transform-box:fill-box;transform-origin:50% 100%}
+#char.go.walk .b{animation:bob .45s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-9px) rotate(2.5deg)}0%,100%{transform:rotate(-2.5deg)}}
+.leg{transform-box:fill-box;transform-origin:50% 0}
+#char.walk .l1{animation:lg .45s infinite alternate}
+#char.walk .l2{animation:lg .45s infinite alternate-reverse}
+@keyframes lg{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
+.st path{opacity:.7;animation:st 1.8s ease-in-out infinite}
+.st path:nth-child(2){animation-delay:.5s}.st path:nth-child(3){animation-delay:1s}
+@keyframes st{0%{opacity:0;transform:translateY(10px)}50%{opacity:.8}100%{opacity:0;transform:translateY(-16px)}}
+.eye{transform-box:fill-box;transform-origin:center;transition:transform .3s}
+#char.shake .b{animation:sh .09s infinite alternate}
+@keyframes sh{from{transform:translateX(-5px) rotate(-3deg)}to{transform:translateX(5px) rotate(3deg)}}
+#char.pop .b{animation:none;transform:scale(1.35) translateY(10px);transition:transform .2s cubic-bezier(.2,2,.4,1)}
+#char .fr{transform-box:fill-box;transform-origin:center;transition:transform .3s}
+#char.shake .fr{transform:scale(1.15,1.5)}
+#char.pop .fr{transform:scale(1.5,2.4) translateY(-4px)}
+#char .o{display:none}
+#char.pop .o{display:block}
+#char.pop .sm{display:none}
+#skip{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:5;font:600 13px 'Plus Jakarta Sans',sans-serif;background:none;border:1px solid #7a3b0c;color:#7a3b0c;border-radius:99px;padding:8px 16px}
+.menu{position:relative;z-index:2;background:#fff;color:var(--t);padding:12vh 20px 120px;max-width:720px;margin:0 auto}
+.menu h2{font-family:Anton,'Noto Sans Malayalam','Nirmala UI','Kartika',sans-serif;font-size:clamp(44px,9vw,90px);text-transform:uppercase;margin-bottom:6px}
+.menu>p{opacity:.75;margin-bottom:18px}
+.mi{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #ead9c6;font-size:15px}
+.mi small{color:var(--a);font-weight:600}
+.q{display:flex;align-items:center;gap:12px}
+.q span{min-width:18px;text-align:center;font-weight:600}
+.q button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--t);background:#fff;color:var(--t);font-size:18px;line-height:1}
+#bagb{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:60;background:var(--t);color:#fff;border:0;border-radius:99px;padding:14px 20px;font:700 14px 'Plus Jakarta Sans',sans-serif;box-shadow:0 8px 24px rgba(90,40,0,.35)}
+.pn{position:fixed;inset:0;background:#fff;color:var(--t);z-index:70;padding:calc(env(safe-area-inset-top,0px) + 20px) 20px 40px;overflow:auto}
+.pn h2{font-family:Anton,'Noto Sans Malayalam','Nirmala UI','Kartika',sans-serif;font-size:32px;margin-bottom:12px}
+.pn input,.pn textarea{width:100%;border:1.5px solid #ead9c6;border-radius:12px;padding:12px;margin:6px 0;font:inherit;color:var(--t)}
+.pn .row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f0e4d5;font-size:14px}
+.pb{background:var(--t);color:#fff;border:0;border-radius:99px;padding:13px 26px;font:600 15px inherit;font-family:inherit;margin:14px 8px 0 0}
+.pb.o{background:none;color:var(--t);border:1.5px solid var(--t)}
+.hide{display:none!important}
+.mi.na{opacity:.5}
+.mi.na .q button{opacity:.35;pointer-events:none}
+.tag{display:inline-block;font-size:11px;font-weight:800;background:#fde8e6;color:#b3261e;border-radius:99px;padding:2px 9px;margin-left:6px}
+#closedBar{position:sticky;top:56px;z-index:15;background:#b3261e;color:#fff;text-align:center;font-weight:800;padding:10px 14px;font-size:14px}
+#myb{position:fixed;left:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:60;background:#fff;color:var(--t);border:1.5px solid var(--t);border-radius:99px;padding:13px 18px;font:700 13px 'Plus Jakarta Sans','Noto Sans Malayalam',sans-serif}
+.ost{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800}
+.ost.new{background:#fff0d9;color:#a65a00}.ost.preparing{background:#e3eefc;color:#1d4f91}.ost.served{background:#ddf5e5;color:#13723a}.ost.cancelled{background:#fde8e6;color:#b3261e}
+.sh{font-family:Anton,'Noto Sans Malayalam','Nirmala UI','Kartika',sans-serif;font-size:26px;margin:26px 0 4px;letter-spacing:0;color:var(--a)}
+.th{width:54px;height:54px;border-radius:14px;overflow:hidden;flex:none;background:#f6e9d8;display:flex;align-items:center;justify-content:center;font-size:28px;margin-right:12px;position:relative}
+.th img{width:100%;height:100%;object-fit:cover}
+.th i{position:absolute;right:2px;bottom:2px;font-size:11px;font-style:normal;background:#fff;border-radius:50%;width:18px;height:18px;line-height:18px;text-align:center}
+.nm{flex:1}
+#char .bw{position:relative;transform-origin:50% 100%;will-change:transform}
+#char .bd{display:block}
+#char .leg{position:absolute;top:92%;width:9%;height:17%;background:#5a2a08;border-radius:99px;transform-origin:50% 0;will-change:transform}
+#char .leg:after{content:"";position:absolute;bottom:-6%;left:-60%;width:220%;height:24%;background:#222;border-radius:50%}
+#char .l1{left:35%}#char .l2{left:56%}
+#char.go.walk .bw{animation:bob .45s ease-in-out infinite}
+#char.shake .bw{animation:sh .09s infinite alternate}
+#char.pop .bw{animation:none;transform:scale(1.35) translateY(10px);transition:transform .2s cubic-bezier(.2,2,.4,1)}
+.stm{position:absolute;left:28%;right:28%;top:-9%;height:11%;display:flex;justify-content:space-between}
+.stm i{width:30%;height:100%;border-radius:50%;background:radial-gradient(circle,rgba(185,170,155,.75),transparent 70%);opacity:0;animation:st2 1.8s ease-in infinite;will-change:transform,opacity}
+.stm i:nth-child(2){animation-delay:.6s}.stm i:nth-child(3){animation-delay:1.2s}
+@keyframes st2{0%{opacity:0;transform:translateY(40%)}40%{opacity:.9}100%{opacity:0;transform:translateY(-120%)}}
+.loading{padding:20px 0;opacity:.7}
+.error{padding:15px 0;color:#b00020}
+
+/* ---------- table chat ---------- */
+#chatb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:25;background:#fff;color:var(--t);border:1.5px solid var(--t);border-radius:99px;padding:8px 14px;font:700 13px 'Plus Jakarta Sans','Noto Sans Malayalam','Nirmala UI',sans-serif;box-shadow:0 2px 10px rgba(122,59,12,.12);cursor:pointer}
+#chatb .bdg{display:inline-block;min-width:18px;padding:1px 6px;margin-left:6px;border-radius:99px;background:#d98a2b;color:#fff;font-size:11px;text-align:center}
+#cht{position:fixed;inset:0;background:#fff;color:var(--t);z-index:90;display:flex;flex-direction:column}
+#cht .chh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;background:var(--t);color:#fff}
+#cht .chh b{font-size:17px}
+#cht .chh button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:99px;padding:7px 13px;font:700 13px inherit;cursor:pointer}
+#chBody{flex:1;overflow-y:auto;padding:16px}
+#cht h3{font-size:15px;margin:18px 0 8px;color:var(--t)}
+#cht .chnote{font-size:12px;color:#8a7360;margin:8px 0}
+#cht .chcard{border:1px solid #ead9c6;border-radius:16px;padding:12px 14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#cht .chcard small{display:block;color:#8a7360}
+#cht .chbtn{border:0;border-radius:99px;padding:9px 16px;background:var(--t);color:#fff;font:700 13px inherit;cursor:pointer}
+#cht .chbtn.alt{background:#fff;color:var(--t);border:1px solid var(--t)}
+#cht .chbtn.red{background:#fff;color:#b3261e;border:1px solid #b3261e}
+#cht .chbtn:disabled{opacity:.45}
+#cht .chbig{display:block;width:100%;text-align:left;border:1.5px solid #ead9c6;background:#fff;border-radius:18px;padding:16px;margin:10px 0;font:inherit;color:var(--t);cursor:pointer}
+#cht .chbig b{font-size:18px;display:block}#cht .chbig span{font-size:13px;color:#8a7360}
+#cht .chbig:active,#cht .chbig:hover{border-color:var(--t);background:#fff8ef}
+#chErr{background:#fde8e6;color:#b3261e;border-radius:12px;padding:9px 12px;margin:8px 0;font-size:13px;display:none}
+#chmsgs{display:flex;flex-direction:column;gap:8px;min-height:40vh}
+.cm{max-width:80%;padding:9px 13px;border-radius:16px;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.cm.me{align-self:flex-end;background:var(--t);color:#fff;border-bottom-right-radius:4px}
+.cm.you{align-self:flex-start;background:#f6e9d8;border-bottom-left-radius:4px}
+.cm small{display:block;font-size:10px;opacity:.7;margin-top:3px}
+.cm .ph{display:block;width:150px;height:110px;border-radius:12px;border:0;background:#caa77f;color:#fff;font:700 12px inherit;cursor:pointer;filter:blur(0)}
+.cm img{max-width:100%;border-radius:12px;display:block}
+#chComposer{display:flex;gap:8px;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px);border-top:1px solid #ead9c6;background:#fff}
+#chComposer input[type=text]{flex:1;min-width:0;padding:11px 14px;border:1px solid #ead9c6;border-radius:99px;font:inherit}
+#chComposer .att{display:flex;align-items:center;justify-content:center;width:42px;border:1px solid #ead9c6;border-radius:99px;cursor:pointer;font-size:18px}
+</style>
+</head>
+
+<body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#8a4510"/><stop offset=".45" stop-color="#d98a2b"/><stop offset="1" stop-color="#7a3b0c"/></linearGradient>
+<symbol id="leaf" viewBox="0 0 100 100"><path d="M8 92C8 40 40 8 92 8C92 62 60 92 8 92Z" fill="#4f8a2e"/><path d="M12 88L80 20" stroke="#c9e6a0" stroke-width="3" fill="none"/></symbol>
+<symbol id="pod" viewBox="0 0 100 100"><ellipse cx="50" cy="50" rx="20" ry="44" fill="#a9c07a" stroke="#6f8a3f" stroke-width="3"/><path d="M50 8V92M38 14Q34 50 38 86M62 14Q66 50 62 86" stroke="#6f8a3f" stroke-width="2.5" fill="none"/></symbol>
+<symbol id="cin" viewBox="0 0 100 100"><rect x="36" y="4" width="28" height="92" rx="14" fill="#a0562b"/><path d="M44 8Q56 50 44 92M56 8Q44 50 56 92" stroke="#6e3412" stroke-width="3" fill="none"/></symbol>
+<symbol id="star" viewBox="0 0 100 100"><g fill="#6b3410"><ellipse cx="50" cy="22" rx="9" ry="22"/><ellipse cx="50" cy="22" rx="9" ry="22" transform="rotate(45 50 50)"/><ellipse cx="50" cy="22" rx="9" ry="22" transform="rotate(90 50 50)"/><ellipse cx="50" cy="22" rx="9" ry="22" transform="rotate(135 50 50)"/><ellipse cx="50" cy="22" rx="9" ry="22" transform="rotate(180 50 50)"/><ellipse cx="50" cy="22" rx="9" ry="22" transform="rotate(225 50 50)"/><ellipse cx="50" cy="22" rx="9" ry="22" transform="rotate(270 50 50)"/><ellipse cx="50" cy="22" rx="9" ry="22" transform="rotate(315 50 50)"/></g><circle cx="50" cy="50" r="10" fill="#3d1d06"/></symbol>
+</defs></svg>
+
+<div id="intro">
+<canvas id="fx"></canvas>
+<div id="char"><div class="bw">
+<div class="stm"><i></i><i></i><i></i></div>
+<div class="leg l1"></div><div class="leg l2"></div>
+<svg class="bd" viewBox="30 70 140 200" width="100%">
+<path d="M62 170Q40 182 44 204" stroke="#c9d6dc" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M138 170Q160 182 156 204" stroke="#c9d6dc" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M52 82H148L138 250Q137 260 128 260H72Q63 260 62 250Z" fill="#e8f1f5" fill-opacity=".85" stroke="#b9ccd4" stroke-width="3"/>
+<path d="M57 112H143L136 250Q135 256 128 256H72Q65 256 64 250Z" fill="url(#tg)"/>
+<ellipse class="fr" cx="100" cy="112" rx="45" ry="13" fill="#f6e3c4"/>
+<path d="M68 124C66 170 68 210 72 244" stroke="#fff" stroke-opacity=".4" stroke-width="6" stroke-linecap="round" fill="none"/>
+<g class="eye"><ellipse cx="84" cy="158" rx="11" ry="14" fill="#fff"/><circle cx="86" cy="161" r="6" fill="#1b1b1b"/></g>
+<g class="eye"><ellipse cx="116" cy="158" rx="11" ry="14" fill="#fff"/><circle cx="118" cy="161" r="6" fill="#1b1b1b"/></g>
+<path class="sm" d="M88 188Q100 198 112 188" stroke="#2c1204" stroke-width="4" stroke-linecap="round" fill="none"/>
+<ellipse class="o" cx="100" cy="193" rx="12" ry="14" fill="#2c1204"/>
+</svg>
+</div></div>
+<button id="skip">Skip</button>
+</div>
+
+<section class="hero">
+<div class="logo" id="shopLogo">CHAYAKADA</div>
+<div class="h1"><span>Sip the</span><span>Chai</span></div>
+<div class="sub">ഒരു ചായ, ഒരായിരം കഥകൾ<br>Slow-brewed Kerala chai · Scroll to explore</div>
+</section>
+
+<div id="fall"></div>
+
+<section class="s2">
+<h2>Brewed<br>slow</h2>
+<p>ഏലക്കയും ഇഞ്ചിയും ചേർത്ത് കടുപ്പത്തിൽ തിളപ്പിച്ച, ഓരോ കവിളിലും ചൂടും സുഗന്ധവും നിറഞ്ഞ ചായ.</p>
+<a href="#menu">Order a cup</a>
+</section>
+
+<section class="menu" id="menu">
+<h2>Menu</h2>
+<p id="menuSubtitle">ചായയും കടികളും · tap + to add</p>
+<h3 class="sh">ചായ · Chaya</h3>
+<div id="mlist"><p class="loading">Loading menu...</p></div>
+<h3 class="sh">കടികൾ · Snacks</h3>
+<div id="klist"></div>
+</section>
+
+<button id="bagb" onclick="openOrder()">Order (0) · ₹0</button>
+<button id="chatb" class="hide" onclick="chOpen()">💬 Chat · സംസാരിക്കാം<span id="chbdg" class="bdg hide">0</span></button>
+<div id="cht" class="hide" role="dialog" aria-label="Table chat">
+<div class="chh"><b id="chTitle">Table chat · മേശകൾ തമ്മിൽ</b><div><button id="chBack" class="hide" onclick="chHome()">← Back</button> <button onclick="chClose()">✕</button></div></div>
+<div id="chBody"></div>
+<div id="chComposer" class="hide"></div>
+</div>
+<div id="pn" class="pn hide"></div>
+<button id="myb" class="hide" onclick="showMyOrders()">My orders · എന്റെ ഓർഡറുകൾ</button>
+
+<script>
+// ======================================================
+// API CONFIGURATION
+// ======================================================
+
+const API_BASE=location.origin; /* same server that served this page: works on phones and live sites */
+const API_URL=API_BASE+"/api/orders/";
+const MENU_URL=API_BASE+"/api/menu/";
+
+const params=new URLSearchParams(location.search);
+const SHOP=params.get("shop")||"";
+const TABLE=params.get("table")||"";
+
+const UPI_ID="";
+
+let TOK="";
+try{TOK=localStorage.getItem("chtoken")||""}catch(e){}
+if(!TOK){
+TOK=Math.random().toString(36).slice(2)+Date.now().toString(36)+Math.random().toString(36).slice(2);
+try{localStorage.setItem("chtoken",TOK)}catch(e){}
+}
+
+const $=s=>document.querySelector(s);
+const body=document.body;
+
+// ======================================================
+// INTRO ANIMATION
+// ======================================================
+
+const NAMES=["leaf","pod","cin","star"];
+
+const C=[
+[8,14,10,-25,.5,.7,90],
+[22,52,13,20,1.2,1.1,-140],
+[40,8,8,35,.4,.55,120],
+[58,60,15,-15,1.5,1.25,80],
+[72,12,11,28,.9,.9,-110],
+[86,48,10,-40,.6,.65,150],
+[48,34,11,10,1.1,1,-70],
+[3,62,9,50,.7,.8,100],
+[92,74,13,-20,1.3,1.15,-90]
+];
+
+const fall=$("#fall");
+
+const items=C.map((c,i)=>{
+const o=document.createElement("div");
+o.className="c";
+
+const w=innerWidth<600?c[2]*1.6:c[2];
+o.style.cssText=`left:${c[0]}%;top:${c[1]}%;width:${w}vw;max-width:${w*14}px`;
+
+const m=document.createElement("div");
+m.className="m";
+
+const f=document.createElement("div");
+f.className="f";
+f.style.transitionDelay=(i*.12)+"s";
+
+f.innerHTML=`<svg viewBox="0 0 100 100"><use href="#${NAMES[i%4]}"/></svg>`;
+
+f.firstChild.style.animationDelay=(-i*.7)+"s";
+f.firstChild.style.animationDuration=(4+i%4)+"s";
+
+m.appendChild(f);
+o.appendChild(m);
+fall.appendChild(o);
+
+return{o,m,c};
+});
+
+let mx=0,my=0;
+
+addEventListener("pointermove",e=>{
+mx=e.clientX/innerWidth-.5;
+my=e.clientY/innerHeight-.5;
+});
+
+const h1=$(".h1");
+
+(function frame(){
+const H=innerHeight;
+const p=Math.max(0,scrollY/H);
+const K=p+"|"+mx+"|"+my;
+
+if(K===window._k){
+requestAnimationFrame(frame);
+return;
+}
+
+window._k=K;
+
+items.forEach(({o,m,c})=>{
+o.style.transform=`translate3d(0,${Math.pow(p,1.7)*c[5]*H*1.15}px,0) rotate(${c[3]+p*c[6]}deg)`;
+m.style.transform=`translate3d(${-mx*c[4]*40}px,${-my*c[4]*30}px,0)`;
+});
+
+h1.style.transform=`translateY(${-p*45}vh)`;
+
+if(body.classList.contains("in")&&p>0){
+h1.style.opacity=Math.max(0,1-p*1.3);
+h1.style.transition="none";
+}
+
+requestAnimationFrame(frame);
+})();
+
+const intro=$("#intro");
+const ch=$("#char");
+const cv=$("#fx");
+const cx=cv.getContext("2d");
+
+let started=false;
+let revealed=false;
+let P=[];
+let t0=0;
+
+function size(){
+cv.width=innerWidth;
+cv.height=innerHeight;
+}
+size();
+addEventListener("resize",size);
+
+function reveal(){
+if(revealed)return;
+revealed=true;
+intro.classList.add("out");
+body.classList.add("in");
+setTimeout(()=>intro.remove(),3200);
+}
+
+function burst(){
+const r=ch.getBoundingClientRect();
+const x=r.left+r.width*.5;
+const y=r.top+r.height*.36;
+
+t0=performance.now();
+
+const cols=[
+[217,138,43],
+[140,72,18],
+[122,59,12],
+[246,227,196],
+[255,255,255],
+[190,110,40]
+];
+
+const SP=cols.map(c=>{
+const o=document.createElement("canvas");
+o.width=o.height=64;
+const g=o.getContext("2d");
+const gr=g.createRadialGradient(32,32,2,32,32,32);
+gr.addColorStop(0,`rgba(${c},1)`);
+gr.addColorStop(1,`rgba(${c},0)`);
+g.fillStyle=gr;
+g.fillRect(0,0,64,64);
+return o;
+});
+
+for(let i=0;i<350;i++){
+const a=Math.random()*6.283;
+const s=Math.pow(Math.random(),.6)*10;
+const g=cols[Math.random()*6|0];
+const st=Math.random()<.3;
+
+P.push({
+x,y,
+vx:Math.cos(a)*s,
+vy:Math.sin(a)*s*.8-2,
+r:3+Math.random()*(st?16:7),
+z:Math.random()*.02+.004,
+col:g,
+i:cols.indexOf(g),
+a:st?.25:.4+Math.random()*.5,
+d:Math.random()*20|0
+});
+}
+
+(function loop(n){
+if(revealed&&n-t0>9000)return;
+
+cx.clearRect(0,0,cv.width,cv.height);
+
+const k=(n-t0)/1000;
+const cov=Math.min(.94,Math.max(0,(k-.6)/2.4));
+
+cx.fillStyle=`rgba(150,80,25,${cov})`;
+cx.fillRect(0,0,cv.width,cv.height);
+
+for(const q of P){
+if(q.d-->0)continue;
+
+q.vx*=.985;
+q.vy*=.985;
+q.vy-=.008;
+q.x+=q.vx*.8;
+q.y+=q.vy*.8;
+
+if(q.r<220)q.r*=1+q.z*1.6;
+
+cx.globalAlpha=q.a;
+cx.drawImage(SP[q.i],q.x-q.r,q.y-q.r,q.r*2,q.r*2);
+}
+
+cx.globalAlpha=1;
+requestAnimationFrame(loop);
+})(t0);
+}
+
+function play(){
+if(started)return;
+started=true;
+
+const T=(f,ms)=>setTimeout(f,ms);
+
+T(()=>ch.classList.add("go","walk"),100);
+T(()=>ch.classList.remove("walk"),2900);
+T(()=>ch.classList.add("shake"),3300);
+
+T(()=>{
+ch.classList.remove("shake");
+ch.classList.add("pop");
+burst();
+},5600);
+
+T(reveal,9000);
+}
+
+$("#skip").onclick=()=>{
+started=true;
+reveal();
+};
+
+document.fonts.ready.then(()=>setTimeout(play,300));
+
+// ======================================================
+// MULTI SHOP MENU SYSTEM
+// ======================================================
+
+let MENU=[];
+let cart={};
+let IM={};
+
+try{
+IM=JSON.parse(localStorage.getItem("chimgs")||"{}");
+}catch(e){}
+
+const EM=["☕","☕","🍵","🫖","🍋","🍌","🍩","🥠","🥔","🥟","🍟"];
+
+function getCategory(item){
+const category=String(item.category||"").toLowerCase();
+
+if(/chaya|tea|chai|coffee|drink|beverage/.test(category)){
+return "c";
+}
+
+return "k";
+}
+
+function getImageUrl(image){
+if(!image)return "";
+
+if(image.startsWith("http://")||image.startsWith("https://")){
+return image;
+}
+
+if(image.startsWith("/")){
+return API_BASE+image;
+}
+
+return API_BASE+"/"+image;
+}
+
+function thumb(i,m){
+const server=m[4];
+
+if(server){
+return `<img src="${getImageUrl(server)}" alt="">`;
+}
+
+return EM[i%EM.length];
+}
+
+async function loadMenu(){
+
+const url=new URL(MENU_URL);
+
+if(SHOP){
+url.searchParams.set("shop",SHOP);
+}
+
+try{
+
+$("#mlist").innerHTML='<p class="loading">Loading menu...</p>';
+$("#klist").innerHTML="";
+
+const response=await fetch(url.toString());
+const data=await response.json();
+
+if(!response.ok){
+throw new Error(data.error||"Menu loading failed");
+}
+
+if(!Array.isArray(data.menu)){
+throw new Error("Invalid menu response from server");
+}
+
+MENU=data.menu
+.map(item=>[
+String(item.name),
+Number(item.price),
+getCategory(item),
+Number(item.id),
+item.image||"",
+(item.available===false||item.out_of_stock)?1:0
+]);
+
+cart={};
+
+renderMenu();
+
+if(data.shop_name){
+const lg=$("#shopLogo");
+lg.textContent="";
+if(data.shop_logo){
+const im=document.createElement("img");
+im.src=getImageUrl(data.shop_logo);
+im.alt="";
+lg.appendChild(im);
+}
+const sp=document.createElement("span");
+sp.textContent=data.shop_name;
+lg.appendChild(sp);
+document.title=data.shop_name+" – Sip the Chai";
+}
+
+if(typeof chatInit==="function")chatInit(data.chat_enabled);
+if(TABLE&&TOK.length>=8)loadPayOpts();
+
+const old=$("#closedBar");
+if(old)old.remove();
+if(data.shop_open===false){
+const bar=document.createElement("div");
+bar.id="closedBar";
+bar.textContent="Shop is closed now · കട ഇപ്പോൾ അടച്ചിരിക്കുന്നു";
+document.body.insertBefore(bar,document.body.firstChild);
+}
+
+if(!MENU.length){
+$("#mlist").innerHTML='<p class="loading">No menu items yet. · മെനു ഇതുവരെ ചേർത്തിട്ടില്ല.</p>';
+$("#klist").innerHTML="";
+}
+
+}catch(error){
+
+console.error("Menu loading error:",error);
+
+$("#mlist").innerHTML=
+'<p class="error">Menu loading failed. Please refresh the page or contact the shop.</p>';
+
+$("#klist").innerHTML="";
+}
+}
+
+// ======================================================
+// MENU PHOTO
+// ======================================================
+
+function pick(i,inp){
+
+const f=inp.files[0];
+if(!f)return;
+
+const r=new FileReader();
+
+r.onload=()=>{
+const im=new Image();
+
+im.onload=()=>{
+const c=document.createElement("canvas");
+const s=Math.min(1,160/Math.max(im.width,im.height));
+
+c.width=im.width*s;
+c.height=im.height*s;
+
+c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+
+IM[MENU[i][0]]=c.toDataURL("image/jpeg",.7);
+
+try{
+localStorage.setItem("chimgs",JSON.stringify(IM));
+}catch(e){}
+
+renderMenu();
+};
+
+im.src=r.result;
+};
+
+r.readAsDataURL(f);
+}
+
+// ======================================================
+// CART
+// ======================================================
+
+const total=()=>Object.entries(cart).reduce((a,[i,q])=>a+MENU[Number(i)][1]*q,0);
+
+const count=()=>Object.values(cart).reduce((a,q)=>a+q,0);
+
+function renderMenu(){
+
+const R=k=>MENU.map((m,i)=>{
+
+if(m[2]!==k)return "";
+
+const na=m[5]===1;
+return `
+<div class="mi${na?" na":""}">
+
+<div class="th">${thumb(i,m)}</div>
+
+<div class="nm">
+<b>${m[0]}</b>${na?'<span class="tag">Not available · ലഭ്യമല്ല</span>':''}<br>
+<small>₹${m[1]}</small>
+</div>
+
+<div class="q">
+<button onclick="qty(${i},-1)">−</button>
+<span>${cart[i]||0}</span>
+<button onclick="qty(${i},1)">+</button>
+</div>
+
+</div>
+`;
+
+}).join("");
+
+$("#mlist").innerHTML=R("c");
+$("#klist").innerHTML=R("k");
+
+$("#bagb").textContent=`Order (${count()}) · ₹${total()}`;
+}
+
+function qty(i,d){
+
+if(!MENU[i]||MENU[i][5]===1)return;
+
+cart[i]=Math.max(0,(cart[i]||0)+d);
+
+renderMenu();
+}
+
+function panel(h){
+
+const p=$("#pn");
+
+p.classList.remove("hide");
+
+p.innerHTML=h+
+`<button class="pb o" onclick="$('#pn').classList.add('hide')">Close · അടയ്ക്കുക</button>`;
+}
+
+// ======================================================
+// ORDER SCREEN
+// ======================================================
+
+function openOrder(){
+
+if(!count()){
+panel("<h2>Nothing yet</h2><p>Add a chaya from the menu first ☕</p>");
+return;
+}
+
+const rows=Object.entries(cart)
+.filter(([i,q])=>q)
+.map(([i,q])=>`
+<div class="row">
+<span>${MENU[Number(i)][0]} × ${q}</span>
+<span>₹${MENU[Number(i)][1]*q}</span>
+</div>
+`).join("");
+
+const radio='style="width:auto;margin:0 8px 0 0"';
+
+const form=TABLE
+?`
+<h3 style="margin-top:14px">How will you pay? · പണം എങ്ങനെ നൽകും?</h3>
+
+<label class="row">
+<span>
+<input type="radio" name="pay" value="cash" checked ${radio}>
+Pay at counter (cash) · കൗണ്ടറിൽ പണമായി
+</span>
+</label>
+
+${UPI_ID?`
+<label class="row">
+<span>
+<input type="radio" name="pay" value="upi" ${radio}>
+Pay online (UPI) · UPI വഴി
+</span>
+</label>
+`:""}
+`
+:`
+<h3 style="margin-top:18px">Delivery details · വിവരങ്ങൾ</h3>
+
+<input id="on" placeholder="Name">
+<input id="op" placeholder="Phone" inputmode="tel">
+<textarea id="oa" rows="3" placeholder="Address"></textarea>
+
+<p style="font-size:13px;opacity:.7">Payment: cash on delivery</p>
+`;
+
+panel(`
+<h2>${TABLE?"Table "+TABLE+" · മേശ "+TABLE:"Your order · നിങ്ങളുടെ ഓർഡർ"}</h2>
+
+${rows}
+
+<div class="row">
+<b>Total</b>
+<b>₹${total()}</b>
+</div>
+
+${form}
+
+<button class="pb" onclick="place()">Place order · ഓർഡർ ചെയ്യുക</button>
+`);
+}
+
+// ======================================================
+// SEND ORDER TO DJANGO
+// ======================================================
+
+async function place(){
+
+if(!MENU.length){
+alert("Menu is not loaded.");
+return;
+}
+
+const n=$("#on")?$("#on").value.trim():"";
+
+if(!TABLE){
+
+const ph=$("#op").value.trim();
+const a=$("#oa").value.trim();
+
+if(!n||!ph||!a){
+
+if(!n)$("#on").placeholder="Please enter your name";
+if(!ph)$("#op").placeholder="Please enter phone number";
+if(!a)$("#oa").placeholder="Please enter address";
+
+return;
+}
+}
+
+const lines=Object.entries(cart)
+.filter(([i,q])=>q>0)
+.map(([i,q])=>({
+id:MENU[Number(i)][3],
+qty:q
+}));
+
+if(!lines.length){
+alert("Please select items. · സാധനങ്ങൾ തിരഞ്ഞെടുക്കുക.");
+return;
+}
+
+const pr=document.querySelector('input[name="pay"]:checked');
+const pay=pr?pr.value:"cash";
+
+const bodyData={
+shop:SHOP,
+items:lines
+};
+
+if(TABLE){
+
+bodyData.table=Number(TABLE);
+bodyData.token=TOK;
+bodyData.name=n;
+bodyData.pay=pay;
+
+}else{
+
+bodyData.name=n;
+bodyData.phone=$("#op").value.trim();
+bodyData.address=$("#oa").value.trim();
+}
+
+const btn=document.querySelector("#pn .pb:not(.o)");
+
+const fail=m=>{
+
+if(btn){
+btn.disabled=false;
+btn.textContent="Place order · ഓർഡർ ചെയ്യുക";
+}
+
+document.querySelectorAll(".err").forEach(x=>x.remove());
+
+if(btn){
+btn.insertAdjacentHTML(
+"beforebegin",
+'<p class="err" style="color:#c00;font-size:14px">'+m+'</p>'
+);
+}
+};
+
+if(!API_URL){
+fail("Ordering is not connected to the shop yet.");
+return;
+}
+
+btn.disabled=true;
+btn.textContent="Sending... · അയയ്ക്കുന്നു...";
+
+/* one id per checkout attempt: repeated taps/retries can never create two orders */
+if(!window._rid){
+window._rid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():("r"+Date.now()+Math.random().toString(16).slice(2));
+}
+bodyData.request_id=window._rid;
+
+let j;
+
+try{
+
+const r=await fetch(API_URL,{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify(bodyData)
+});
+
+j=await r.json();
+
+if(!r.ok){
+throw new Error(j.error||"Order failed");
+}
+
+}catch(e){
+
+console.error("Order error:",e);
+
+fail("Could not send the order. "+(e.message||"Please try again."));
+return;
+}
+
+window._rid=null;
+cart={};
+renderMenu();
+
+if(TABLE){
+
+const upi=TABLE&&PAYOPT&&(PAYOPT.online||PAYOPT.upi_id)
+?`
+<button class="pb" style="margin-top:6px" onclick="showMyOrders()">💳 Pay now · ഇപ്പോൾ അടയ്ക്കാം</button>
+<p style="font-size:13px;opacity:.7">Or pay cash at the counter. · അല്ലെങ്കിൽ കൗണ്ടറിൽ പണമായി നൽകാം.</p>
+`
+:`
+<p>Please pay at the counter when you are done.<br>കഴിഞ്ഞ ശേഷം കൗണ്ടറിൽ പണം നൽകുക.</p>
+`;
+
+panel(`
+<h2>Order sent ✓ · ഓർഡർ ലഭിച്ചു</h2>
+
+<p>
+Order ${j.order} · Table ${TABLE}<br>
+Your bill so far · ഇതുവരെയുള്ള ബിൽ: <b>₹${j.bill_total}</b>
+</p>
+
+${upi}
+
+<p style="font-size:13px;opacity:.7">
+Want more? Just order again, it is added to the same bill.<br>കൂടുതൽ വേണോ? വീണ്ടും ഓർഡർ ചെയ്യൂ, അതേ ബില്ലിൽ ചേരും.
+</p>
+`);
+
+}else{
+
+panel(`
+<h2>Order placed ✓</h2>
+<p>
+Nandri, ${n}! Your order ${j.order} (₹${j.total}) is on its way. ☕
+</p>
+`);
+
+}
+}
+
+// ======================================================
+// SHOP STAFF PAGE
+// ======================================================
+
+
+// ======================================================
+// START
+// ======================================================
+
+loadMenu();
+
+if(TABLE){
+
+const h=document.querySelector(".menu h2");
+
+if(h){
+h.textContent="Table "+TABLE;
+}
+
+}
+
+
+// ======================================================
+// MY ORDERS (status of this phone's orders at this table)
+// ======================================================
+const ST={new:"New · പുതിയത്",preparing:"Preparing · തയ്യാറാക്കുന്നു",served:"Served · നൽകി",cancelled:"Cancelled · റദ്ദാക്കി"};
+let myTimer=null;
+
+function istTime(iso){
+return new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:true}).format(new Date(iso));
+}
+function waitText(iso){
+const m=Math.max(0,Math.floor((Date.now()-new Date(iso))/60000));
+return m<1?"just now · ഇപ്പോൾ":m+" min ago · "+m+" മിനിറ്റ് മുമ്പ്";
+}
+const safe=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function showMyOrders(){
+if(!TABLE)return;
+clearInterval(myTimer);
+
+const draw=async()=>{
+let d;
+try{
+const u=new URL(API_BASE+"/api/my-orders/");
+u.searchParams.set("shop",SHOP);
+u.searchParams.set("table",TABLE);
+u.searchParams.set("token",TOK);
+d=await (await fetch(u)).json();
+}catch(e){
+panel('<h2>My orders · എന്റെ ഓർഡറുകൾ</h2><p>Could not load. Please try again. · ലോഡ് ചെയ്യാൻ പറ്റിയില്ല.</p>');
+return;
+}
+const list=(d.orders||[]).map(o=>`
+<div style="border:1px solid #ead9c6;border-radius:16px;padding:12px;margin:10px 0">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<b>${safe(o.code)}</b><span class="ost ${safe(o.status)}">${safe(ST[o.status]||o.status)}</span>
+</div>
+<div style="font-size:13px;color:#8a7360;margin:4px 0 8px">🕒 ${istTime(o.at)} · ${waitText(o.at)}</div>
+${o.items.map(i=>`<div>${safe(i.qty)} × ${safe(i.name)}</div>`).join("")}
+<div style="text-align:right;font-weight:800;margin-top:6px">₹${o.total}</div>
+</div>`).join("");
+panel(`<h2>My orders · എന്റെ ഓർഡറുകൾ</h2>
+<p style="color:#8a7360">Table ${safe(TABLE)} · മേശ ${safe(TABLE)}</p>
+${list||"<p>No open orders. · ഓർഡറുകൾ ഒന്നും ഇല്ല.</p>"}
+<h3 style="margin-top:14px">Bill so far · ബിൽ: ₹${d.bill_total||0}</h3>
+${payHtml(d.bill_total||0,d.bill||"")}
+<p style="font-size:13px;color:#8a7360">${d.bill_total?"You can also pay cash at the counter. · കൗണ്ടറിൽ പണമായും നൽകാം.":""}</p>`);
+};
+
+await draw();
+myTimer=setInterval(()=>{
+if($("#pn").classList.contains("hide")){clearInterval(myTimer);return;}
+if(window._payBusy||(document.activeElement&&document.activeElement.id==="claimRef"))return;
+draw();
+},10000);
+}
+
+if(TABLE)$("#myb").classList.remove("hide");
+
+// ======================================================
+// TABLE CHAT  (only when the shop owner has switched it on)
+// ======================================================
+const CHL={friends:"👫 Friends · കൂട്ടുകാർ",single:"🧍 Single · ഒറ്റയ്ക്ക്",family:"👨‍👩‍👧 Family · കുടുംബം"};
+const CH={on:false,images:false,st:null,view:"home",thread:null,lastId:0,timer:null,open:false,status:"accepted"};
+
+function chatInit(on){
+CH.on=!!on&&!!TABLE&&TOK.length>=8;
+$("#chatb").classList.toggle("hide",!CH.on);
+if(CH.on&&!CH.beat){CH.beat=setInterval(()=>{if(!CH.open)chPoll();},15000);chPoll();}
+}
+
+async function chFetch(path,o={}){
+const u=new URL(API_BASE+"/api/chat/"+path);
+u.searchParams.set("shop",SHOP);
+Object.entries(o.query||{}).forEach(([k,v])=>u.searchParams.set(k,v));
+const init={method:o.method||"GET",headers:{"X-Chat-Token":TOK}};
+if(o.form){o.form.append("shop",SHOP);init.body=o.form;}
+else if(init.method!=="GET"){init.headers["Content-Type"]="application/json";init.body=JSON.stringify({shop:SHOP,table:TABLE,...(o.body||{})});}
+const r=await fetch(u,init);let j={};try{j=await r.json();}catch(e){}
+if(!r.ok){const e=new Error(j.error||"Something went wrong");e.status=r.status;e.data=j;throw e;}
+return j;
+}
+
+function chErr(m){const e=$("#chErr");if(!e)return;e.textContent=m||"";e.style.display=m?"block":"none";}
+
+async function chPoll(){
+try{
+const st=await chFetch("state/",{query:{table:TABLE}});
+if(st.enabled===false){CH.on=false;$("#chatb").classList.add("hide");chClose();return;}
+CH.st=st;CH.images=!!st.images;
+const n=st.me?(st.incoming.length+st.chats.reduce((a,c)=>a+c.unread,0)):0;
+const b=$("#chbdg");b.textContent=n;b.classList.toggle("hide",!n);
+if(CH.open&&CH.view!=="thread")chRender();
+}catch(e){if(e.status===403&&e.data&&e.data.enabled===false){CH.on=false;$("#chatb").classList.add("hide");chClose();}}
+}
+
+function chOpen(){
+CH.open=true;$("#cht").classList.remove("hide");
+clearInterval(CH.timer);CH.timer=setInterval(chTick,4000);
+CH.view="home";chPoll().then(chRender);
+}
+function chClose(){CH.open=false;clearInterval(CH.timer);$("#cht").classList.add("hide");}
+function chHome(){CH.view="home";CH.thread=null;chErr("");chRender();chPoll();}
+
+async function chTick(){
+if(CH.view==="thread")await chLoadMessages();
+else await chPoll();
+}
+
+function chRender(){
+const st=CH.st;
+$("#chBack").classList.toggle("hide",CH.view!=="thread");
+$("#chComposer").classList.add("hide");
+const body=$("#chBody");
+if(!st){body.innerHTML='<p class="chnote">Loading… · ലോഡ് ചെയ്യുന്നു…</p>';return;}
+if(!st.me){
+$("#chTitle").textContent="Who are you with? · ആരുടെ കൂടെയാണ്?";
+body.innerHTML=`<div id="chErr"></div>
+<p>Others in this shop will see <b>only your table number and this choice</b>. Never your name or phone. Chats are deleted automatically after a few hours.</p>
+<p>മറ്റുള്ളവർ കാണുന്നത് <b>നിങ്ങളുടെ മേശ നമ്പറും ഈ തിരഞ്ഞെടുപ്പും മാത്രം</b>. പേരോ ഫോൺ നമ്പറോ കാണില്ല.</p>
+<button class="chbig" data-join="friends"><b>${CHL.friends}</b><span>With friends. Can chat with Friends and Single tables.</span></button>
+<button class="chbig" data-join="single"><b>${CHL.single}</b><span>Alone. Can chat with Friends and Single tables.</span></button>
+<button class="chbig" data-join="family"><b>${CHL.family}</b><span>With family. Family tables see and chat with other Family tables only.</span></button>
+<p class="chnote">You can ask someone to chat; they must accept first. You can end, block or report anytime. · മറ്റേ മേശ സമ്മതിച്ചാൽ മാത്രമേ സംസാരം തുടങ്ങൂ.</p>`;
+return;
+}
+$("#chTitle").textContent="Table chat · മേശകൾ തമ്മിൽ";
+const inc=st.incoming.map(i=>`<div class="chcard"><div><b>Table ${i.table}</b><small>${CHL[i.group]||""} wants to chat · സംസാരിക്കാൻ ആഗ്രഹിക്കുന്നു</small></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="chbtn" data-resp="accept" data-th="${i.thread}">Accept</button><button class="chbtn alt" data-resp="decline" data-th="${i.thread}">No</button><button class="chbtn red" data-resp="block" data-th="${i.thread}">Block</button></div></div>`).join("");
+const chats=st.chats.map(c=>`<div class="chcard"><div><b>Table ${c.table}</b><small>${CHL[c.group]||""}</small></div>
+<button class="chbtn" data-open="${c.thread}" data-t="${c.table}" data-g="${c.group}">Open${c.unread?` · ${c.unread} new`:""}</button></div>`).join("");
+const rel={none:r=>`<button class="chbtn alt" data-req="${r.peer}">Ask to chat</button>`,pending_out:()=>`<span class="chnote">Waiting… · കാത്തിരിക്കുന്നു</span>`,pending_in:()=>`<span class="chnote">Asked you · നിങ്ങൾക്ക് അഭ്യർത്ഥന</span>`,chat:r=>`<button class="chbtn" data-open="${r.thread}" data-t="${r.table}" data-g="${r.group}">Open</button>`,cooldown:()=>`<span class="chnote">Try later · പിന്നെ ശ്രമിക്കൂ</span>`};
+const tables=st.tables.map(r=>`<div class="chcard"><div><b>Table ${r.table}</b><small>${CHL[r.group]||""} · 🟢 active</small></div>${(rel[r.relation]||rel.none)(r)}</div>`).join("");
+body.innerHTML=`<div id="chErr"></div>
+<div class="chcard"><div><b>You: Table ${st.me.table}</b><small>${CHL[st.me.group]}</small></div><button class="chbtn alt" data-regroup="1">Change</button></div>
+<label class="chnote" style="display:block"><input type="checkbox" id="chvis" ${st.me.visible?"checked":""}> Visible to other tables · മറ്റ് മേശകൾക്ക് കാണാം</label>
+${inc?`<h3>Requests for you · നിങ്ങൾക്കുള്ള അഭ്യർത്ഥനകൾ</h3>${inc}`:""}
+${chats?`<h3>Your chats · നിങ്ങളുടെ സംസാരങ്ങൾ</h3>${chats}`:""}
+<h3>Tables here now · ഇപ്പോൾ ഇവിടെ ഉള്ളവർ</h3>
+${tables||'<p class="chnote">No other active table of your kind right now. · ഇപ്പോൾ മറ്റ് മേശകൾ ഇല്ല.</p>'}
+<p class="chnote">${st.me.group==="family"?"Family tables are shown only to other family tables.":"Family tables are never shown here."}</p>
+<button class="chbtn red" data-leave="1" style="margin-top:14px">Leave chat · ചാറ്റ് വിടുക</button>`;
+}
+
+async function chAct(fn){
+try{chErr("");await fn();}catch(e){chErr(e.message);}
+}
+
+document.addEventListener("click",ev=>{
+if(!$("#cht")||!ev.target.closest("#cht"))return;
+const el=ev.target.closest("button");if(!el)return;
+const d=el.dataset;
+if(d.join)chAct(async()=>{await chFetch("join/",{method:"POST",body:{group:d.join,visible:true}});await chPoll();chRender();});
+else if(d.regroup){CH.st={...CH.st,me:null};chRender();}
+else if(d.leave){if(confirm("Leave the chat? Your chats will be deleted. · ചാറ്റ് വിടണോ?"))chAct(async()=>{await chFetch("leave/",{method:"POST"});await chPoll();chRender();});}
+else if(d.req)chAct(async()=>{await chFetch("request/",{method:"POST",body:{peer:Number(d.req)}});await chPoll();});
+else if(d.resp){const who=(CH.st.incoming||[]).find(x=>x.thread==d.th)||{};chAct(async()=>{await chFetch("respond/",{method:"POST",body:{thread:Number(d.th),action:d.resp}});await chPoll();if(d.resp==="accept")chOpenThread(Number(d.th),who.table,who.group);});}
+else if(d.open)chOpenThread(Number(d.open),d.t,d.g);
+else if(d.end)chAct(async()=>{await chFetch("respond/",{method:"POST",body:{thread:CH.thread,action:"end"}});chHome();});
+else if(d.block){if(confirm("Block this table? You will not see each other again. · ബ്ലോക്ക് ചെയ്യണോ?"))chAct(async()=>{await chFetch("respond/",{method:"POST",body:{thread:CH.thread,action:"block"}});chHome();});}
+else if(d.report){const why=prompt("What happened? (optional) · എന്താണ് സംഭവിച്ചത്?","");if(why!==null)chAct(async()=>{await chFetch("report/",{method:"POST",body:{thread:CH.thread,reason:why}});alert("Reported to the shop. Chat closed. · ഷോപ്പിനെ അറിയിച്ചു.");chHome();});}
+else if(d.photo)chShowPhoto(el,d.photo);
+else if(el.id==="chsend")chSend();
+});
+document.addEventListener("change",ev=>{
+if(ev.target.id==="chvis")chAct(async()=>{await chFetch("join/",{method:"POST",body:{group:CH.st.me.group,visible:ev.target.checked}});await chPoll();});
+if(ev.target.id==="chfile"&&ev.target.files[0])chSend();
+});
+document.addEventListener("keydown",ev=>{if(ev.target.id==="chin"&&ev.key==="Enter"){ev.preventDefault();chSend();}});
+
+function chOpenThread(id,table,group){
+CH.view="thread";CH.thread=id;CH.lastId=0;CH.status="accepted";
+$("#chBack").classList.remove("hide");
+$("#chTitle").textContent="Table "+(table||"")+" · "+((CHL[group]||"").split(" ·")[0]);
+$("#chBody").innerHTML=`<div id="chErr"></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="chbtn alt" data-end="1">End chat</button><button class="chbtn red" data-block="1">Block</button><button class="chbtn red" data-report="1">Report</button></div>
+<div id="chmsgs"></div><p id="chClosed" class="chnote hide">This chat has ended. · ഈ സംഭാഷണം അവസാനിച്ചു.</p>`;
+$("#chComposer").classList.remove("hide");
+$("#chComposer").innerHTML=`<input id="chin" type="text" maxlength="500" placeholder="Message · സന്ദേശം" autocomplete="off">${CH.images?'<label class="att" title="Photo">📎<input id="chfile" type="file" accept="image/*" hidden></label>':''}<button class="chbtn" id="chsend">Send</button>`;
+chLoadMessages();
+}
+
+function chAdd(m){
+const box=$("#chmsgs");if(!box)return;
+const d=document.createElement("div");d.className="cm "+(m.mine?"me":"you");
+if(m.image){
+const b=document.createElement("button");b.className="ph";b.dataset.photo=m.id;b.textContent="📷 Photo · ഫോട്ടോ\ntap to view · കാണാൻ അമർത്തുക";d.appendChild(b);
+}
+if(m.text){const t=document.createElement("div");t.textContent=m.text;d.appendChild(t);}   // text only: no HTML injection
+const s=document.createElement("small");s.textContent=istTime(m.at);d.appendChild(s);
+box.appendChild(d);
+}
+
+async function chLoadMessages(){
+if(CH.view!=="thread")return;
+try{
+const j=await chFetch("messages/",{query:{thread:CH.thread,after:CH.lastId}});
+const box=$("#chmsgs");if(!box)return;
+const near=box.parentElement.scrollHeight-box.parentElement.scrollTop-box.parentElement.clientHeight<120;
+j.messages.forEach(m=>{chAdd(m);CH.lastId=Math.max(CH.lastId,m.id);});
+if(j.messages.length&&near)box.parentElement.scrollTop=box.parentElement.scrollHeight;
+CH.status=j.status;
+const closed=j.status!=="accepted";
+$("#chClosed").classList.toggle("hide",!closed);
+$("#chComposer").classList.toggle("hide",closed);
+}catch(e){chErr(e.message);if(e.status===404)chHome();}
+}
+
+async function chSend(){
+const input=$("#chin"),file=$("#chfile");
+const text=input.value.trim(),img=file&&file.files[0];
+if(!text&&!img)return;
+$("#chsend").disabled=true;
+try{
+chErr("");
+if(img){const f=new FormData();f.append("thread",CH.thread);f.append("text",text);f.append("image",img);await chFetch("send/",{method:"POST",form:f});}
+else await chFetch("send/",{method:"POST",body:{thread:CH.thread,text}});
+input.value="";if(file)file.value="";
+await chLoadMessages();
+}catch(e){chErr(e.message);}
+$("#chsend").disabled=false;input.focus();
+}
+
+async function chShowPhoto(btn,id){
+try{
+const u=new URL(API_BASE+"/api/chat/image/"+id+"/");u.searchParams.set("shop",SHOP);
+const r=await fetch(u,{headers:{"X-Chat-Token":TOK}});
+if(!r.ok)throw new Error("Photo not available");
+const url=URL.createObjectURL(await r.blob());
+const img=document.createElement("img");img.src=url;img.alt="";
+btn.replaceWith(img);
+}catch(e){chErr(e.message);}
+}
+
+// ======================================================
+// PAYMENTS  (online = Razorpay straight to the shop; or the shop's own UPI ID)
+// ======================================================
+let PAYOPT=null;
+
+async function loadPayOpts(){
+try{
+const u=new URL(API_BASE+"/api/pay/options/");
+u.searchParams.set("shop",SHOP);u.searchParams.set("table",TABLE);u.searchParams.set("token",TOK);
+PAYOPT=await (await fetch(u)).json();
+}catch(e){PAYOPT=null;}
+}
+
+function payHtml(total,bill){
+if(!total||!PAYOPT||(!PAYOPT.online&&!PAYOPT.upi_id))return"";
+let h='<h3 style="margin-top:16px">Pay now · ഇപ്പോൾ അടയ്ക്കാം</h3><div id="payMsg" style="margin:6px 0;font-weight:700"></div>';
+if(PAYOPT.online){
+h+=`<button class="pb" onclick="startOnlinePay()">💳 Pay ₹${total} online · ഓൺലൈൻ</button>
+<p style="font-size:12px;color:#8a7360;margin:4px 0 10px">UPI, card or net banking. Money goes straight to the shop. · പണം നേരിട്ട് കടയിലേക്ക്.</p>`;
+}
+if(PAYOPT.upi_id){
+const link="upi://pay?pa="+encodeURIComponent(PAYOPT.upi_id)+"&pn="+encodeURIComponent(PAYOPT.shop_name||"Shop")+"&am="+total+"&cu=INR&tn="+encodeURIComponent("Table "+TABLE+" "+bill);
+h+=`<a class="pb o" style="display:inline-block;text-decoration:none;margin-top:4px" href="${safe(link)}">📲 Pay ₹${total} in your UPI app · UPI ആപ്പിൽ</a>
+<div style="border:1px solid #ead9c6;border-radius:14px;padding:10px;margin:10px 0">
+<div style="font-size:13px">After paying, type the <b>last 4 digits</b> of the UPI reference number:<br>പണമടച്ച ശേഷം UPI റഫറൻസ് നമ്പറിന്റെ <b>അവസാന 4 അക്കം</b>:</div>
+<input id="claimRef" inputmode="numeric" maxlength="4" placeholder="1234" style="width:110px;margin:8px 8px 0 0">
+<button class="pb o" onclick="sendClaim()">I have paid · ഞാൻ അടച്ചു</button>
+<div style="font-size:12px;color:#8a7360;margin-top:6px">The shop checks its UPI app and confirms. · ഷോപ്പ് പരിശോധിച്ച് സ്ഥിരീകരിക്കും.</div></div>`;
+}
+return h;
+}
+
+function payNote(text,ok){const m=$("#payMsg");if(m){m.textContent=text;m.style.color=ok?"#13723a":"#b3261e";}}
+
+async function payPost(path,body){
+const r=await fetch(API_BASE+"/api/pay/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({shop:SHOP,table:TABLE,token:TOK,...body})});
+let j={};try{j=await r.json();}catch(e){}
+if(!r.ok)throw new Error(j.error||"Something went wrong");
+return j;
+}
+
+function loadRazorpay(){
+return new Promise((resolve,reject)=>{
+if(window.Razorpay)return resolve();
+const s=document.createElement("script");
+s.src="https://checkout.razorpay.com/v1/checkout.js";
+s.onload=resolve;s.onerror=()=>reject(new Error("Could not load the payment window. Check your internet."));
+document.head.appendChild(s);
+});
+}
+
+async function startOnlinePay(){
+window._payBusy=true;
+try{
+payNote("Opening payment… · പേയ്‌മെന്റ് തുറക്കുന്നു…",true);
+const o=await payPost("create/",{});
+await loadRazorpay();
+const rz=new window.Razorpay({
+key:o.key_id,amount:o.amount,currency:o.currency,name:o.name,order_id:o.order_id,
+description:"Table "+TABLE,theme:{color:"#7a3b0c"},
+handler:async resp=>{
+try{
+const v=await payPost("verify/",resp);
+window._payBusy=false;
+const text=v.result==="paid_open"
+?"Payment received ✓. Your bill changed while paying, so please settle the rest at the counter. · പണം ലഭിച്ചു; ബാക്കി കൗണ്ടറിൽ."
+:"Payment received ✓ Thank you! · പണം ലഭിച്ചു, നന്ദി!";
+panel('<h2>'+(v.result==="paid_open"?"Paid ✓":"Paid ✓ · പണം ലഭിച്ചു")+'</h2><p>'+safe(text)+'</p>');
+}catch(e){window._payBusy=false;payNote("Payment was made but could not be confirmed yet. Please tell the staff. · "+e.message,false);}
+},
+modal:{ondismiss:()=>{window._payBusy=false;payNote("Payment cancelled. · റദ്ദാക്കി.",false);}}
+});
+payNote("",true);
+rz.open();
+}catch(e){window._payBusy=false;payNote(e.message,false);}
+}
+
+async function sendClaim(){
+const ref=($("#claimRef")||{}).value||"";
+try{
+await payPost("claim/",{reference:ref});
+window._payBusy=false;
+payNote("Sent to the shop ✓ They will confirm. · ഷോപ്പിനെ അറിയിച്ചു ✓",true);
+}catch(e){payNote(e.message,false);}
+}
+
+</script>
+</body>
+</html>

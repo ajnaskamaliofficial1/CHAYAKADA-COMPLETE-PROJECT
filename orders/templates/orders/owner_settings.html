@@ -1,0 +1,152 @@
+{% extends "orders/base_panel.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Shop Settings · ക്രമീകരണങ്ങൾ</h1>
+
+<div class="card">
+  <h3 style="color:var(--brown);font-size:18px">Shop profile · കടയുടെ വിവരങ്ങൾ</h3>
+  <label>Shop name · പേര്</label><input id="name" maxlength="150">
+  <label>Address · വിലാസം</label><textarea id="address" rows="2" maxlength="400"></textarea>
+  <div class="row">
+    <div><label>Phone · ഫോൺ</label><input id="phone" maxlength="20" inputmode="tel"></div>
+    <div><label>Opens · തുറക്കുന്നത്</label><input id="opens" type="time"></div>
+    <div><label>Closes · അടയ്ക്കുന്നത്</label><input id="closes" type="time"></div>
+  </div>
+  <label>Milk per cup of tea (ml) · ഒരു ചായയ്ക്ക് പാൽ (മില്ലി) <small style="font-weight:400">- optional, helps the assistant estimate tomorrow's milk</small></label>
+  <input id="milk" type="number" min="1" max="1000" inputmode="numeric" placeholder="e.g. 80">
+  <label>Logo (JPG / PNG / WEBP, max 3 MB)</label>
+  <div class="row"><img id="logoPrev" alt="" style="height:60px;width:60px;border-radius:50%;object-fit:cover;border:1px solid var(--border);display:none;flex:0 0 60px;min-width:60px">
+  <input id="logo" type="file" accept="image/png,image/jpeg,image/webp"></div>
+  <label><input type="checkbox" id="is_open" style="width:auto"> Shop is OPEN for orders · കട തുറന്നിരിക്കുന്നു</label>
+  <div class="card" style="margin:12px 0;background:#fff8ef">
+    <b style="color:var(--brown)">Customer chat between tables · മേശകൾ തമ്മിലുള്ള ചാറ്റ്</b>
+    <p class="note" style="margin:6px 0">Customers see only table numbers (Friends / Single / Family). A chat starts only after the other table accepts. Family tables chat only with family tables. Chats are deleted after a few hours. Customers can block and report; you can ban a phone for the day.</p>
+    <label><input type="checkbox" id="chat" style="width:auto"> Switch ON customer chat · ചാറ്റ് ഓണാക്കുക</label>
+    <label><input type="checkbox" id="chatimg" style="width:auto"> Allow PHOTOS in chat (shown blurred until tapped). Not recommended unless you can watch the reports. · ഫോട്ടോ അനുവദിക്കുക</label>
+  </div>
+  <label><input type="checkbox" id="sound" style="width:auto"> Sound alert for new orders · പുതിയ ഓർഡറിന് ശബ്ദം</label>
+  <div id="msg" class="msg"></div>
+  <button class="btn" id="save" style="margin-top:12px">Save profile</button>
+</div>
+
+
+<section class="block"><div class="card">
+  <h3 style="color:var(--brown);font-size:18px">Online payments · ഓൺലൈൻ പണമടയ്ക്കൽ</h3>
+  <p class="note">Your customers' money goes <b>straight to your own account</b>; CHAYAKADA never touches it. Two ways (use one or both):</p>
+
+  <h4 style="margin:12px 0 4px;color:var(--brown)">A. Razorpay (automatic confirmation) <span id="rzMode" class="pill"></span></h4>
+  <p class="note">Open a free Razorpay account (needs your KYC), then copy the keys from Razorpay Dashboard &gt; Account &amp; Settings &gt; API Keys. Start with TEST keys (rzp_test_...).</p>
+  <div class="row">
+    <div><label>Key ID</label><input id="rz_id" autocomplete="off" placeholder="rzp_test_xxxxxxxx"></div>
+    <div><label>Key Secret</label><input id="rz_secret" type="password" autocomplete="new-password" placeholder="leave blank to keep saved"></div>
+    <div><label>Webhook secret</label><input id="rz_hook" type="password" autocomplete="new-password" placeholder="leave blank to keep saved"></div>
+  </div>
+  <label>Webhook address (paste this in Razorpay &gt; Webhooks, event: payment.captured)</label>
+  <input id="rz_url" readonly onclick="this.select()">
+  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn" id="rz_save" type="button">Save payment settings</button>
+    <button class="btn alt" id="rz_test" type="button">Check my keys</button>
+    <button class="btn danger" id="rz_clear" type="button">Remove keys</button>
+  </div>
+
+  <h4 style="margin:18px 0 4px;color:var(--brown)">B. Your own UPI ID (you confirm by looking at your UPI app)</h4>
+  <label>UPI ID · നിങ്ങളുടെ UPI ഐഡി</label><input id="upi_id" placeholder="yourname@bank" autocomplete="off">
+  <p class="note">The customer pays in their UPI app and types the last 4 digits of the reference. You see it on the Orders screen and press "UPI received" only after you see the money in your UPI app. It is reported separately as "owner confirmed".</p>
+  <div id="rz_msg" class="msg"></div>
+</div></section>
+
+<section class="block"><div class="card">
+  <h3 style="color:var(--brown);font-size:18px">Change my password · പാസ്‌വേഡ് മാറ്റുക</h3>
+  <div class="row">
+    <div><label>Current</label><input id="pcur" type="password" autocomplete="current-password"></div>
+    <div><label>New (8+ characters)</label><input id="pnew" type="password" autocomplete="new-password"></div>
+    <button class="btn" id="pchg">Change</button>
+  </div>
+  <div id="pmsg" class="msg"></div>
+</div></section>
+
+<section class="block"><div class="card">
+  <h3 style="color:var(--brown);font-size:18px">Staff accounts · ജോലിക്കാരുടെ അക്കൗണ്ട്</h3>
+  <p class="note">Staff can run orders and billing only. They cannot see sales, expenses, settings or reports.</p>
+  <div class="scroll"><table id="staff"></table></div>
+  <div class="row">
+    <div><label>New staff username</label><input id="su" autocomplete="off" maxlength="30"></div>
+    <div><label>Password</label><input id="sp" type="password" autocomplete="new-password"></div>
+    <button class="btn" id="sadd">Add staff</button>
+  </div>
+  <div id="smsg" class="msg"></div>
+</div></section>
+{% endblock %}
+{% block scripts %}
+<script>
+const msg = $('#msg'), pmsg = $('#pmsg'), smsg = $('#smsg'), rmsg = $('#rz_msg');
+async function load(){
+  const d = await api('/owner/api/settings/');
+  $('#name').value=d.name; $('#address').value=d.address; $('#phone').value=d.phone;
+  $('#milk').value=d.milk_ml_per_tea; $('#opens').value=d.opens_at; $('#closes').value=d.closes_at;
+  $('#chat').checked=d.chat_enabled; $('#chat').onchange=()=>{ if(!$('#chat').checked) $('#chatimg').checked=false; }; $('#chatimg').checked=d.chat_images_enabled; $('#is_open').checked=d.is_open; $('#sound').checked=d.notification_sound;
+  if (d.logo){ $('#logoPrev').src=d.logo; $('#logoPrev').style.display='block'; }
+  $('#rz_id').value = d.razorpay_key_id; $('#upi_id').value = d.upi_id; $('#rz_url').value = d.webhook_url;
+  $('#rz_secret').placeholder = d.razorpay_configured ? 'saved ✓ (leave blank to keep)' : '';
+  $('#rz_hook').placeholder = d.webhook_configured ? 'saved ✓ (leave blank to keep)' : '';
+  const m = $('#rzMode'); m.textContent = d.razorpay_configured ? (d.razorpay_mode === 'live' ? 'LIVE · real money' : 'TEST mode') : 'not set up';
+  m.className = 'pill ' + (d.razorpay_configured ? (d.razorpay_mode === 'live' ? 'ok' : 'low') : '');
+  loadStaff();
+}
+$('#save').onclick = async () => {
+  hide(msg);
+  const f = new FormData();
+  f.append('name',$('#name').value); f.append('address',$('#address').value); f.append('phone',$('#phone').value);
+  f.append('opens_at',$('#opens').value); f.append('closes_at',$('#closes').value);
+  f.append('milk_ml_per_tea',$('#milk').value); f.append('chat_enabled',$('#chat').checked); f.append('chat_images_enabled',$('#chatimg').checked && $('#chat').checked); f.append('is_open',$('#is_open').checked); f.append('notification_sound',$('#sound').checked);
+  if ($('#logo').files[0]) f.append('logo',$('#logo').files[0]);
+  $('#save').disabled = true;
+  try{ const d = await api('/owner/api/settings/', {method:'POST', body:f}); show(msg,'Saved ✓',true);
+       if (d.logo){ $('#logoPrev').src=d.logo+'?'+Date.now(); $('#logoPrev').style.display='block'; } }
+  catch(e){ show(msg,e.message,false); }
+  $('#save').disabled = false;
+};
+$('#rz_save').onclick = async () => {
+  hide(rmsg);
+  try { await api('/owner/api/settings/', {method:'POST', body:{name:$('#name').value,
+        razorpay_key_id:$('#rz_id').value, razorpay_key_secret:$('#rz_secret').value,
+        razorpay_webhook_secret:$('#rz_hook').value, upi_id:$('#upi_id').value}});
+        $('#rz_secret').value = $('#rz_hook').value = ''; show(rmsg, 'Saved ✓', true); await load(); }
+  catch(e) { show(rmsg, e.message, false); }
+};
+$('#rz_test').onclick = async () => {
+  hide(rmsg);
+  try { const r = await api('/owner/api/payments/test/', {method:'POST', body:{}});
+        show(rmsg, 'Keys work ✓ (' + r.mode + ' mode)' + (r.webhook_configured ? '' : '. Webhook secret not saved yet: automatic confirmation needs it.'), true); }
+  catch(e) { show(rmsg, e.message, false); }
+};
+$('#rz_clear').onclick = async () => {
+  if (!confirm('Remove the saved Razorpay keys? Online payment will stop.')) return;
+  try { await api('/owner/api/settings/', {method:'POST', body:{name:$('#name').value, clear_razorpay:true}}); show(rmsg, 'Keys removed', true); await load(); }
+  catch(e) { show(rmsg, e.message, false); }
+};
+$('#pchg').onclick = async () => {
+  hide(pmsg);
+  try{ await api('/owner/api/password/', {method:'POST', body:{current:$('#pcur').value,new:$('#pnew').value}});
+       show(pmsg,'Password changed ✓',true); $('#pcur').value=$('#pnew').value=''; }
+  catch(e){ show(pmsg,e.message,false); }
+};
+async function loadStaff(){
+  const d = await api('/owner/api/staff/');
+  $('#staff').innerHTML = '<tr><th>User</th><th>Role</th><th></th></tr>' + d.members.map(m =>
+    `<tr><td>${esc(m.username)}${m.you?' (you)':''}</td><td>${esc(m.role)}</td><td class="num">${m.role==='staff'?`<button class="btn danger sm" data-rm="${m.id}">Remove</button>`:''}</td></tr>`).join('');
+}
+$('#sadd').onclick = async () => {
+  hide(smsg);
+  try{ await api('/owner/api/staff/', {method:'POST', body:{username:$('#su').value,password:$('#sp').value}});
+       $('#su').value=$('#sp').value=''; show(smsg,'Staff account created ✓',true); loadStaff(); }
+  catch(e){ show(smsg,e.message,false); }
+};
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('button[data-rm]'); if(!b) return;
+  if (!confirm('Remove this staff account?')) return;
+  try{ await api(`/owner/api/staff/${b.dataset.rm}/`, {method:'DELETE'}); loadStaff(); }catch(e){ show(smsg,e.message,false); }
+});
+load().catch(e => show(msg, e.message, false));
+</script>
+{% endblock %}

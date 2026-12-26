@@ -1,0 +1,39 @@
+{% extends "orders/base_admin.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Shop comparison · കടകളുടെ താരതമ്യം</h1>
+<p class="sub" id="period"></p>
+<div class="card noprint"><div class="row">
+  <div><label>Period</label><select id="range"><option value="today">Today · ഇന്ന്</option><option value="week">Last 7 days</option><option value="month">This month · ഈ മാസം</option><option value="custom">Custom dates</option></select></div>
+  <div id="cs" style="display:none"><label>From</label><input type="date" id="start"></div>
+  <div id="ce" style="display:none"><label>To</label><input type="date" id="end"></div>
+  <button class="btn" id="go">Show</button><button class="btn alt" onclick="window.print()">Print</button><a class="btn alt" id="csv" href="#">Download CSV</a>
+</div><div id="msg" class="msg"></div></div>
+<div class="grid" id="kpi" style="margin-top:16px"></div>
+<div class="card scroll"><table id="t"></table></div>
+<p class="note" id="note"></p>
+{% endblock %}
+{% block scripts %}
+<script>
+const msg = $('#msg');
+$('#range').onchange = () => { const c = $('#range').value==='custom'; $('#cs').style.display=$('#ce').style.display=c?'block':'none'; };
+$('#start').value = $('#end').value = todayISO();
+const qs = () => $('#range').value==='custom' ? `range=custom&start=${$('#start').value}&end=${$('#end').value}` : `range=${$('#range').value}`;
+async function load(){
+  hide(msg);
+  try{
+    const d = await api('/main-admin/api/reports/?' + qs());
+    $('#csv').href = '/main-admin/api/reports.csv?' + qs();
+    $('#period').textContent = d.start === d.end ? d.start : `${d.start} → ${d.end}`;
+    const k = (l,v,c) => `<div class="card ${c||''}"><small>${l}</small><b>${v}</b></div>`;
+    $('#kpi').innerHTML = k('Total sales', money(d.totals.sales), 'ok') + k('Cash', money(d.totals.cash)) + k('UPI · gateway', money(d.totals.upi_verified)) + k('UPI · owner confirmed', money(d.totals.upi_owner_confirmed)) +
+      k('Orders', d.totals.orders) + k('Expenses', money(d.totals.expenses)) + k('Estimated profit', money(d.totals.estimated_profit)) +
+      k('Top shop 🏆', d.top_shop ? esc(d.top_shop) : '-');
+    $('#t').innerHTML = '<tr><th>#</th><th>Shop</th><th class="num">Sales</th><th class="num">Cash</th><th class="num">UPI gateway</th><th class="num">UPI owner</th><th class="num">Orders</th><th class="num">Expenses</th><th class="num">Est. profit</th><th>Best item</th></tr>' +
+      d.shops.map(s => `<tr><td>${s.rank}</td><td><b>${esc(s.shop)}</b>${s.active?'':' <span class="pill out">Inactive</span>'}</td><td class="num">${money(s.sales)}</td><td class="num">${money(s.cash)}</td><td class="num">${money(s.upi_verified)}</td><td class="num">${money(s.upi_owner_confirmed)}</td><td class="num">${s.orders}</td><td class="num">${money(s.expenses)}</td><td class="num">${money(s.estimated_profit)}</td><td>${esc(s.best_item)}</td></tr>`).join('');
+    $('#note').textContent = d.note + ' Only paid bills count as sales.';
+  }catch(e){ show(msg, e.message, false); }
+}
+$('#go').onclick = load; load();
+</script>
+{% endblock %}

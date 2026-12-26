@@ -1,0 +1,60 @@
+:root{
+  --white:#FFFFFF; --brown:#7a3b0c; --orange:#d98a2b; --border:#ead9c6;
+  --text:#3a2412; --muted:#8a7360; --cream:#fff8ef; --green:#13723a; --red:#b3261e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--white);color:var(--text);
+  font-family:'Plus Jakarta Sans','Noto Sans Malayalam','Nirmala UI','Kartika',system-ui,sans-serif;line-height:1.5}
+h1,h2,h3,.brand{font-family:'Anton','Noto Sans Malayalam','Nirmala UI','Kartika',Impact,sans-serif;font-weight:400;letter-spacing:0}
+a{color:var(--brown)}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:14px 5%;border-bottom:2px solid var(--border);background:var(--white);position:sticky;top:0;z-index:5}
+.brand{font-size:26px;color:var(--brown);display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand img{height:38px;width:38px;border-radius:50%;object-fit:cover;border:1px solid var(--border)}
+.brand small{display:block;font-family:inherit;font-size:11px;color:var(--muted);letter-spacing:0}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 5%;background:var(--cream);border-bottom:1px solid var(--border)}
+nav.tabs a{padding:8px 14px;border-radius:30px;text-decoration:none;font-size:13px;font-weight:700;
+  color:var(--brown);border:1px solid var(--border);background:#fff}
+nav.tabs a.on,nav.tabs a:hover{background:var(--brown);color:#fff;border-color:var(--brown)}
+main{max-width:1100px;margin:0 auto;padding:22px 5% 60px}
+h1{font-size:34px;color:var(--brown);margin-bottom:4px}
+.sub{color:var(--muted);margin-bottom:18px;font-size:14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:18px}
+.card{border:1px solid var(--border);border-radius:18px;padding:16px;background:#fff}
+.card small{display:block;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:0;text-transform:uppercase}
+.card b{display:block;font-size:26px;color:var(--brown);margin-top:4px}
+.card.warn{border-color:var(--orange);background:#fff7ea}
+.card.ok b{color:var(--green)}
+.btn{display:inline-block;border:none;border-radius:30px;padding:11px 20px;background:var(--brown);color:#fff;
+  font:inherit;font-weight:800;font-size:14px;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--orange)}
+.btn.alt{background:#fff;color:var(--brown);border:1px solid var(--brown)}
+.btn.alt:hover{background:var(--cream)}
+.btn.danger{background:#fff;color:var(--red);border:1px solid var(--red)}
+.btn.sm{padding:7px 13px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:default}
+label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:14px;
+  font:inherit;background:#fff;color:var(--text)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--orange);border-color:var(--orange)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1;min-width:140px}
+.row>.btn{flex:0 0 auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border)}
+th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0}
+td.num,th.num{text-align:right}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800;background:var(--cream);color:var(--brown)}
+.pill.low{background:#fff0d9;color:#a65a00}.pill.out{background:#fde8e6;color:var(--red)}.pill.ok{background:#ddf5e5;color:var(--green)}
+.msg{padding:10px 14px;border-radius:14px;margin:10px 0;font-size:14px;display:none}
+.msg.err{display:block;background:#fde8e6;color:var(--red)}.msg.ok{display:block;background:#ddf5e5;color:var(--green)}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+section.block{margin-top:26px}
+section.block h2{font-size:20px;color:var(--brown);margin-bottom:10px}
+.bar{height:10px;border-radius:6px;background:var(--orange);min-width:2px}
+.logout{background:none;border:1px solid var(--border);border-radius:30px;padding:7px 14px;font:inherit;font-size:12px;font-weight:800;color:var(--brown);cursor:pointer}
+@media print{
+  header.top,nav.tabs,.noprint,.btn{display:none!important}
+  main{padding:0}.card{break-inside:avoid}
+}
