@@ -1,3 +1,4 @@
 -r requirements.txt
 psycopg[binary]>=3.1      # PostgreSQL (recommended for a live site)
 redis>=5.0                # optional shared cache for exact rate limits (set REDIS_URL)
+django-cloudinary-storage>=0.4,<0.5
