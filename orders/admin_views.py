@@ -242,7 +242,7 @@ def api_shops(request):
         )
         ShopMembership.objects.create(shop=shop, user=owner, role=ShopMembership.Role.OWNER)
         Table.objects.bulk_create([Table(shop=shop, number=n) for n in range(1, tables + 1)])
-        if data.get("starter_menu", True):
+        if data.get("starter_menu", False):
             MenuItem.objects.bulk_create([
                 MenuItem(shop=shop, name=n, category=c, price=p, stock=0)
                 for n, c, p in STARTER_MENU
